@@ -1,11 +1,18 @@
 # Onyx System Monitor
 
 **Publisher** · [Chris Fairfield](https://github.com/cfairfield) · Teton Forest Technologies  
-**0.1.3** · Local testing build for KDE Plasma 6
+**0.2.0** · Local testing build for KDE Plasma 6
 
 ![Three live gauges showing CPU use, used memory and the maximum CPU temperature](preview.png)
 
-Onyx Classic starts with three gauges separated by 10 logical pixels. Add Onyx System Monitor from KDE’s widget picker. Right-click it and choose Configure, then Gauges. Select a numbered gauge to change its sensor, style or color. Use arrows to move it. Reducing the count hides extra gauges without discarding their settings. Apply saves your changes.
+Right-click Onyx and open its settings. Select Apply before switching pages to keep edits.
+
+- **Gauges** — Click a live reading or choose its name. Change the sensor, style, color or width. Arrows move a gauge with its settings. The minus button hides the selection. Add gauge brings back the next hidden slot.
+- **Layout** — Choose one to six gauges, spacing and temperature units. Onyx Classic restores three gauges with 10 px spacing and resets all slots and alerts after confirmation and Apply.
+- **Alerts** — Manage CPU notifications and see the temperature thresholds in both units.
+- **Support** — Donate · Preview opens a local explanation only. No payment provider is connected, no transaction occurs and all features are free.
+
+![Local four-gauge settings preview](settings-preview.png)
 
 ## Local installation
 
