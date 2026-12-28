@@ -17,7 +17,6 @@ ConfigPage {
         const gauge=index>=0 && index<dials.count ? dials.itemAt(index) : null
         return gauge ? gauge.tint : M.colors[specs[slot][2]]
     }
-    spacing: K.Units.largeSpacing
     function restoreDefaults() {
         cfg_gaugeCount=3
         cfg_hiddenMask=0
@@ -42,7 +41,7 @@ ConfigPage {
         Layout.fillWidth: true
         Layout.leftMargin: inset
         Layout.rightMargin: inset
-        Layout.topMargin: inset
+        Layout.topMargin: 0
         Layout.preferredHeight: page.desktop ? desktopPreview.implicitHeight : diameter+2*inset+(page.showCaptions ? smallMetrics.height+inset : 0)+(strip.width>scroll.width ? K.Units.mediumSpacing : 0)
         radius: K.Units.cornerRadius
         color: K.Theme.alternateBackgroundColor

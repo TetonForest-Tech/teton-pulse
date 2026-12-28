@@ -39,7 +39,7 @@ PlasmoidItem {
             const c=Number(cpu.value)
             if(M.alertDue(c>0 && c<150 ? c : NaN, root.cfg.hot, Date.now())) {
                 const t=root.cfg.fahrenheit ? Math.round(c*1.8+32)+"°F" : Math.round(c)+"°C"
-                notifier.connectSource("/usr/bin/notify-send -a 'Onyx' -i temperature-high -u critical 'CPU running hot' 'Hottest core reached "+t+". Check load and airflow.'")
+                notifier.connectSource("/usr/bin/notify-send -a 'Teton Pulse' -i temperature-high -u critical 'CPU running hot' 'Hottest core reached "+t+". Check load and airflow.'")
             }
         }
     }

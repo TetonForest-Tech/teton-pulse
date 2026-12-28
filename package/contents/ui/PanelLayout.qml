@@ -6,6 +6,7 @@ import "Model.js" as M
 
 Editor {
     id: page
+    title: "Layout"
     GridLayout {
         Layout.fillWidth: true
         Layout.margins: K.Units.largeSpacing

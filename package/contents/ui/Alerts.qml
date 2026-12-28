@@ -6,6 +6,7 @@ import "Model.js" as M
 
 Editor {
     id: page
+    title: "Alerts"
     function degrees(c) { return M.degrees(c,cfg_fahrenheit)+(cfg_fahrenheit ? "°F" : "°C") }
     GridLayout {
         Layout.fillWidth: true

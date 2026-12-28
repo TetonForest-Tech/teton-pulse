@@ -24,3 +24,7 @@ assert icon == '/icons/tft_gauge.png'
 assert (package/'contents'/icon.lstrip('/')).read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
 for source in [help_page,(config/'config.qml').read_text()]:
     assert f'Qt.resolvedUrl("..{icon}")' in source
+
+assert data['KPlugin']['Name']=='Teton Pulse'
+for filename,title in zip(pages, ['Gauges','Layout','Alerts','Help']):
+    assert f'title: "{title}"' in (ui/filename).read_text()

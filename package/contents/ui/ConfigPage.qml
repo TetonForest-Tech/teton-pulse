@@ -1,9 +1,24 @@
+import QtQuick
+import org.kde.kirigami as K
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as Core
 
 ColumnLayout {
+    id: configPage
     property string title
+    spacing: K.Units.largeSpacing
+    K.Heading {
+        objectName: "sectionHeading"
+        Layout.fillWidth: true
+        Layout.leftMargin: K.Units.largeSpacing
+        Layout.rightMargin: K.Units.largeSpacing
+        Layout.topMargin: K.Units.largeSpacing
+        level: 1
+        text: configPage.title
+        textFormat: Text.PlainText
+        Accessible.name: text
+    }
     // Each Plasma instance owns a separate configuration group.
     property int placement: Plasmoid?.formFactor ?? Core.Types.Horizontal
     readonly property bool vertical: placement===Core.Types.Vertical

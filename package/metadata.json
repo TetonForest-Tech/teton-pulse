@@ -1,7 +1,7 @@
 {
     "KPlugin": {
         "Id": "tech.tetonforest.onyx",
-        "Name": "Onyx System Monitor",
+        "Name": "Teton Pulse",
         "Description": "CPU, memory, temperature and fan gauges for your panel or desktop",
         "Authors": [
             {

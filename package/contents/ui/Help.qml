@@ -7,6 +7,7 @@ import "Model.js" as M
 
 ConfigPage {
     id: page
+    title: "Help"
     property var metadata: Plasmoid?.metaData
     property int expanded: 0
     function degrees(c) {
@@ -31,7 +32,7 @@ ConfigPage {
         {
             name: "CPU temperature and alerts",
             icon: "notifications-symbolic",
-            body: "Choose °F or °C in <b>Layout</b>. Show <b>Hottest CPU</b> and enable notifications in <b>Alerts</b>. Your current threshold is <b>"+degrees(cfg_hot)+"</b>. Onyx notifies you after 6 seconds at or above that temperature, or immediately at "+degrees(cfg_hot+5)+". Alerts reset at "+degrees(cfg_hot-5)+" or below. The threshold also controls gauge colors."
+            body: "Choose °F or °C in <b>Layout</b>. Show <b>Hottest CPU</b> and enable notifications in <b>Alerts</b>. Your current threshold is <b>"+degrees(cfg_hot)+"</b>. Teton Pulse notifies you after 6 seconds at or above that temperature, or immediately at "+degrees(cfg_hot+5)+". Alerts reset at "+degrees(cfg_hot-5)+" or below. The threshold also controls gauge colors."
         },
         {
             name: "Missing readings or notifications",
@@ -45,6 +46,7 @@ ConfigPage {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.margins: K.Units.largeSpacing
+        Layout.topMargin: 0
         contentWidth: availableWidth
         contentHeight: column.implicitHeight
         clip: true
@@ -59,12 +61,7 @@ ConfigPage {
             id: column
             width: scroll.availableWidth
             spacing: 0
-            K.Heading {
-                text: "Quick guide"
-                level: 2
-            }
             C.Label {
-                Layout.topMargin: K.Units.smallSpacing
                 Layout.bottomMargin: K.Units.largeSpacing
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
@@ -142,7 +139,7 @@ ConfigPage {
                 K.UrlButton {
                     id: site
                     objectName: "website"
-                    text: "Onyx website"
+                    text: "Teton Pulse website"
                     url: page.metadata.website
                     onActiveFocusChanged: if(activeFocus) Qt.callLater(scroll.reveal,site)
                 }

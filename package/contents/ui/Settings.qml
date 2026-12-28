@@ -6,6 +6,7 @@ import "Model.js" as M
 
 Editor {
     id: page
+    title: "Gauges"
     selectable: true
     property int dragFrom: -1
     property int dragTo: -1

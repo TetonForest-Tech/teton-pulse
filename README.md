@@ -1,21 +1,21 @@
-# Onyx System Monitor
+# Teton Pulse
 
 **Publisher** · [Chris Fairfield](https://github.com/cfairfield) · Teton Forest Technologies  
 **0.2.0** · Local testing build for KDE Plasma 6
 
 ![Three live gauges showing CPU use, used memory and the maximum CPU temperature](preview.png)
 
-Right-click Onyx and open its settings. Select Apply before switching pages to keep edits.
+Right-click Teton Pulse and open its settings. Select Apply before switching pages to keep edits.
 
 - **Gauges** — Click a live reading or select Edit. Change the sensor, style, color or width. Drag the handle or focus it and use Up and Down to move a gauge. The eye toggles visibility. Add gauge retrieves the next saved slot.
 - **Layout** — Choose Compact (5 px), Normal (10 px) or Wide (15 px) and °F or °C. Existing spacing maps to the nearest choice. Toggle names when there is room. Reset to defaults requires confirmation and Apply.
-- **Alerts** — Change the threshold in your preferred unit. It also controls temperature colors. Onyx stores the value in whole degrees Celsius.
+- **Alerts** — Change the threshold in your preferred unit. It also controls temperature colors. Teton Pulse stores the value in whole degrees Celsius.
 - **Help** — Expand any topic to read it offline. The two website links open in your browser only when selected.
 - **About** — Plasma displays the publisher information and website and support links.
 
 ## Desktop and panel copies
 
-Add a separate Onyx widget to the desktop to keep your existing panel setup. Each instance stores its own sensors, order, visibility, colors, alert settings and layout. The desktop defaults to Grid with names enabled. Row places every gauge on one line. List displays the name, bar and value together, so it temporarily hides the spacing, names and style controls. Changing arrangements preserves those choices. Resize the desktop widget to adjust gauge size.
+Add a separate Teton Pulse widget to the desktop to keep your existing panel setup. Each instance stores its own sensors, order, visibility, colors, alert settings and layout. The desktop defaults to Grid with names enabled. Row places every gauge on one line. List displays the name, bar and value together, so it temporarily hides the spacing, names and style controls. Changing arrangements preserves those choices. Resize the desktop widget to adjust gauge size.
 
 The panel defaults to names off. Horizontal panels allow individual widths. Vertical panels stack gauges and fit them to the panel width. When the panel is too short to display names the preference is preserved until it fits again.
 
@@ -27,7 +27,7 @@ Requires KDE System Monitor sensors, Plasma 5 support's executable engine for Pl
 
 ## CPU alerts
 
-With Hottest CPU visible, Onyx checks every two seconds. The default hot threshold is 90°C (194°F). It sends a notification after six seconds at or above that level or on a sample at least 5°C hotter. A reading 5°C below the threshold resets the alert. Temperature colors are automatic. Other sensors do not trigger notifications. Disable alerts in either Onyx or a second temperature widget to avoid duplicate notifications.
+With Hottest CPU visible, Teton Pulse checks every two seconds. The default hot threshold is 90°C (194°F). It sends a notification after six seconds at or above that level or on a sample at least 5°C hotter. A reading 5°C below the threshold resets the alert. Temperature colors are automatic. Other sensors do not trigger notifications. Disable alerts in either Teton Pulse or a second temperature widget to avoid duplicate notifications.
 
 This build uses local KDE sensors. It does not modify CPU profiles or fan controls. It is a display aid, not a hardware safety mechanism.
 
