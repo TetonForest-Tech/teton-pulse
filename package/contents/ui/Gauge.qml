@@ -6,18 +6,19 @@ import "Model.js" as M
 
 Item {
     id: g
+    property bool preview: false
     required property var spec
     required property real side
     required property real slotWidth
     required property bool fahrenheit
     required property int hot
     readonly property int kind: spec[0]
-    readonly property int mode: spec[1]
+    readonly property int mode: preview && fan && spec[1]===3 ? 0 : spec[1]
     readonly property bool temp: kind===2 || kind===10
     readonly property real val: sensor.value == null || sensor.value === "" ? NaN : Number(sensor.value)
     readonly property bool valid: isFinite(val) && (!temp || val>0)
-    readonly property color tint: !valid ? "#87939d" : temp ? M.heat(val,hot) : M.colors[spec[2]]
-    readonly property real limit: temp ? 100 : kind===9 ? 4000 : sensor.maximum>0 ? sensor.maximum :
+    readonly property color tint: !valid ? Kirigami.Theme.disabledTextColor : temp ? M.heat(val,hot) : M.colors[spec[2]]
+    readonly property real limit: temp ? (preview ? hot : 100) : kind===9 ? 4000 : sensor.maximum>0 ? sensor.maximum :
         kind===5 ? 5000 : kind===6 || kind===7 ? 10485760 : 100
     readonly property real ratio: valid ? Math.max(0,Math.min(1,val/limit)) : 0
     readonly property bool fan: kind===9 || (kind===11 && /\/fan[0-9]+$/.test(spec[3]))
@@ -49,7 +50,7 @@ Item {
             height: parent.height*g.ratio
             width: parent.width
             radius: 3
-            color: Qt.darker(g.tint,1.2)
+            color: g.preview ? Qt.alpha(g.tint,0.36) : Qt.darker(g.tint,1.2)
         }
     }
     Canvas {
@@ -92,7 +93,7 @@ Item {
             }
             if (styleId===2) {
                 for(let i=0;i<12;i++) {
-                    ctx.globalAlpha=g.temp || i<Math.round(fraction*12) ? 1 : 0.2
+                    ctx.globalAlpha=(!g.preview && g.temp) || i<(g.preview ? Math.floor(fraction*12) : Math.round(fraction*12)) ? 1 : 0.2
                     stroke(start+i*span/12+0.135,start+(i+1)*span/12-0.135)
                 }
             } else {
@@ -106,6 +107,7 @@ Item {
     }
     Text {
         id: reading
+        visible: !g.preview
         anchors.centerIn: parent
         anchors.verticalCenterOffset: g.stacked ? (g.mode===4 ? 0.055 : -0.135)*g.height : g.mode===4 ? height*0.27 : 0
         width: [0,2,4].includes(g.mode) ? Math.min(g.width,g.height*(g.mode===4?1.45:1))*0.755 : g.width*0.94
@@ -121,7 +123,7 @@ Item {
         verticalAlignment: Text.AlignVCenter
     }
     Text {
-        visible: g.stacked
+        visible: !g.preview && g.stacked
         anchors.centerIn: parent
         anchors.verticalCenterOffset: g.height*(g.mode===4 ? 0.345 : 0.195)
         width: reading.width

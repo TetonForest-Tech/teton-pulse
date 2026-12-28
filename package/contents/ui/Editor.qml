@@ -6,89 +6,83 @@ import "Model.js" as M
 
 ConfigPage {
     id: page
-    readonly property int selectedWidth: Number(cfg_widths.split(",")[current]) || 0
-    function setWidth(w) {
-        const widths=cfg_widths.split(",")
-        widths[current]=w
-        cfg_widths=widths.join(",")
-    }
     readonly property var specs: M.slots(cfg_slotsJson)
-    property int current: 0
-    readonly property var chosen: specs[current]
-    onCfg_gaugeCountChanged: current=Math.max(0,Math.min(current,cfg_gaugeCount-1))
-    function update(i,value) {
-        let copy=M.slots(cfg_slotsJson)
-        copy[current][i]=value
-        cfg_slotsJson=JSON.stringify(copy)
-    }
-    function move(delta) {
-        let copy=M.slots(cfg_slotsJson)
-        copy.splice(current+delta,0,copy.splice(current,1)[0])
-        cfg_slotsJson=JSON.stringify(copy)
-        const widths=cfg_widths.split(",")
-        widths.splice(current+delta,0,widths.splice(current,1)[0])
-        cfg_widths=widths.join(",")
-        current+=delta
+    readonly property var shown: M.visibleRows(cfg_gaugeCount,cfg_hiddenMask)
+    readonly property bool monitoring: shown.some(i=>specs[i][0]===2)
+    property int current: -1
+    property bool selectable: false
+    function gaugeColor(slot) {
+        const index=shown.indexOf(slot)
+        const gauge=index>=0 && index<dials.count ? dials.itemAt(index) : null
+        return gauge ? gauge.tint : M.colors[specs[slot][2]]
     }
     spacing: K.Units.largeSpacing
-    property bool selectable: false
-    readonly property bool monitoring: specs.slice(0,cfg_gaugeCount).some(s=>s[0]===2)
     function restoreClassic() {
         cfg_gaugeCount=3
+        cfg_hiddenMask=0
         cfg_gap=10
         cfg_widths="0,0,0,0,0,0"
         cfg_slotsJson="[]"
         cfg_fahrenheit=true
         cfg_alerts=true
         cfg_hot=90
-        current=0
+        current=-1
     }
-    RowLayout {
-        Layout.fillWidth: true
-        K.Heading { level: 3; text: "Live preview" }
-        Item { Layout.fillWidth: true }
-        C.Label { text: page.cfg_gaugeCount+(page.cfg_gaugeCount===1 ? " gauge  ·  " : " gauges  ·  ")+page.cfg_gap+" px gap"; opacity: 0.75 }
-    }
+    FontMetrics { id: metrics; font: K.Theme.defaultFont }
     Rectangle {
+        id: tray
+        readonly property int inset: K.Units.largeSpacing
+        readonly property int diameter: Math.ceil(Math.max(K.Units.gridUnit*4,metrics.height*4.3))
         Layout.fillWidth: true
-        Layout.preferredHeight: 92
-        radius: 8
+        Layout.leftMargin: inset
+        Layout.rightMargin: inset
+        Layout.topMargin: inset
+        Layout.preferredHeight: diameter+2*inset+(strip.width>scroll.width ? K.Units.mediumSpacing : 0)
+        radius: K.Units.cornerRadius
         color: K.Theme.alternateBackgroundColor
-        border.color: Qt.alpha(K.Theme.textColor,0.14)
+        border.color: Qt.alpha(K.Theme.textColor,0.12)
         Flickable {
             id: scroll
             anchors.fill: parent
-            anchors.margins: 6
-            contentWidth: Math.max(width,strip.implicitWidth+12)
-            contentHeight: 64
             clip: true
             boundsBehavior: Flickable.StopAtBounds
+            contentWidth: Math.max(width,strip.implicitWidth+2*tray.inset)
+            contentHeight: height
             C.ScrollBar.horizontal: C.ScrollBar { policy: C.ScrollBar.AsNeeded }
+            function reveal() {
+                const active=dials.itemAt(page.shown.indexOf(page.current))
+                if(!active) return
+                const start=strip.x+active.x-tray.inset
+                const end=start+active.width+2*tray.inset
+                contentX=Math.max(0,Math.min(start,Math.max(contentX,end-width)))
+            }
+            Connections {
+                target: page
+                function onCurrentChanged() { Qt.callLater(scroll.reveal) }
+                function onShownChanged() { Qt.callLater(scroll.reveal) }
+            }
             Row {
                 id: strip
-                x: Math.max(6,(scroll.width-width)/2)
-                y: 8
-                spacing: page.cfg_gap
+                x: Math.max(tray.inset,(scroll.width-width)/2)
+                y: tray.inset
+                spacing: Math.max(2*K.Units.smallSpacing,page.cfg_gap)
                 Repeater {
-                    model: page.cfg_gaugeCount
-                    Gauge {
+                    id: dials
+                    onItemAdded: (index,item) => { if(page.selectable) Qt.callLater(scroll.reveal) }
+                    model: page.shown.length
+                    PreviewDial {
                         required property int index
-                        side: 46
-                        slotWidth: Number(page.cfg_widths.split(",")[index]) || 0
-                        spec: page.specs[index]
+                        readonly property int slot: page.shown[index] ?? 0
+                        side: tray.diameter
+                        slotWidth: Math.max(side,Number(page.cfg_widths.split(",")[slot]) || 0)
+                        spec: page.specs[slot]
                         fahrenheit: page.cfg_fahrenheit
                         hot: page.cfg_hot
-                        Rectangle {
-                            visible: page.selectable && page.current===parent.index
-                            width: parent.width
-                            height: 3
-                            radius: 1.5
-                            y: parent.height+6
-                            color: K.Theme.highlightColor
-                        }
+                        numberSize: Math.floor(side*0.17)
+                        selected: page.selectable && page.current===slot
                         TapHandler {
                             enabled: page.selectable
-                            onTapped: page.current=parent.index
+                            onTapped: page.current=parent.slot
                         }
                     }
                 }

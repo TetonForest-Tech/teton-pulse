@@ -13,7 +13,8 @@ PlasmoidItem {
     readonly property var specs: M.slots(cfg.slotsJson)
     readonly property bool vertical: Plasmoid.formFactor===Core.Types.Vertical
     readonly property bool horizontal: Plasmoid.formFactor===Core.Types.Horizontal
-    readonly property bool monitor: cfg.alerts && specs.slice(0,cfg.gaugeCount).some(s=>s[0]===2)
+    readonly property var visibleRows: M.visibleRows(cfg.gaugeCount,cfg.hiddenMask)
+    readonly property bool monitor: cfg.alerts && visibleRows.some(i=>specs[i][0]===2)
     implicitWidth: 200
     implicitHeight: 54
     Sensors.Sensor { id: cpu; sensorId: root.monitor ? "cpu/all/maximumTemperature" : "" }
@@ -46,15 +47,15 @@ PlasmoidItem {
             id: gauges
             anchors.centerIn: parent
             spacing: root.cfg.gap
-            columns: root.vertical ? 1 : root.cfg.gaugeCount
+            columns: root.vertical ? 1 : root.visibleRows.length
             horizontalItemAlignment: Grid.AlignHCenter
             Repeater {
-                model: root.cfg.gaugeCount
+                model: root.visibleRows.length
                 Gauge {
                     required property int index
-                    spec: root.specs[index]
+                    spec: root.specs[root.visibleRows[index]]
                     side: root.horizontal ? Math.max(1,panel.height) : root.vertical ? Math.max(1,panel.width) : 46
-                    slotWidth: root.vertical ? 0 : Number(root.cfg.widths.split(",")[index]) || 0
+                    slotWidth: root.vertical ? 0 : Number(root.cfg.widths.split(",")[root.visibleRows[index]]) || 0
                     fahrenheit: root.cfg.fahrenheit
                     hot: root.cfg.hot
                 }

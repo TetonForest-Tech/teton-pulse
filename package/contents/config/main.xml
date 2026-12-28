@@ -4,6 +4,7 @@
  <group name="General">
   <entry name="slotsJson" type="String"><default>[]</default></entry>
   <entry name="gaugeCount" type="Int"><default>3</default></entry>
+  <entry name="hiddenMask" type="Int"><default>0</default></entry>
   <entry name="gap" type="Int"><default>10</default></entry>
   <entry name="fahrenheit" type="Bool"><default>true</default></entry>
   <entry name="alerts" type="Bool"><default>true</default></entry>

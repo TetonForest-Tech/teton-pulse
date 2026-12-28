@@ -24,3 +24,20 @@ function alertDue(c,hot,now) {
     latched=true
     return true
 }
+
+// Legacy counts already describe the active prefix. The remaining slots stay
+// dormant, with their original data, until the user adds them again.
+function visibleRows(count,mask) {
+    const rows=[]
+    for(let i=0;i<count;i++) if(!(mask & (1<<i))) rows.push(i)
+    return rows.length ? rows : [0]
+}
+function reordered(items,from,to) {
+    const list=items.slice()
+    list.splice(to,0,list.splice(from,1)[0])
+    return list
+}
+function movedMask(mask,from,to) {
+    const hidden=defaults.map((_,i)=>!!(mask & (1<<i)))
+    return reordered(hidden,from,to).reduce((sum,set,i)=>set ? sum|(1<<i) : sum,0)
+}
