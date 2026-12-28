@@ -145,8 +145,10 @@ Item {
                 text: row.spec[3]
                 onTextEdited: row.editor.update(row.position,3,text)
             }
-            Caption { text: "Style:" }
+            Caption { text: "Style:"; visible: !row.editor.listMode }
             C.ComboBox {
+                visible: !row.editor.listMode
+                objectName: "styleBox"
                 Accessible.name: "Style"
                 Layout.fillWidth: true
                 Layout.maximumWidth: 260
@@ -164,6 +166,7 @@ Item {
                         required property int index
                         required property string modelData
                         Accessible.name: modelData
+                        C.ToolTip.text: modelData
                         objectName: "swatch"+index
                         Accessible.checked: row.spec[2]===index
                         C.ToolTip.visible: hovered || visualFocus
@@ -185,15 +188,17 @@ Item {
                 }
             }
             C.Label { visible: row.thermal; text: "Automatic by temperature" }
-            Caption { text: "Size:" }
+            Caption { text: "Size:"; visible: !row.editor.desktop && !row.editor.vertical }
             C.CheckBox {
+                visible: !row.editor.desktop && !row.editor.vertical
+                objectName: "fitPanel"
                 text: "Fit to panel height"
                 checked: row.savedWidth===0
                 onClicked: row.editor.setWidth(row.position,checked ? 0 : 46)
             }
-            Caption { text: "Width:"; visible: row.savedWidth>0 }
+            Caption { text: "Width:"; visible: !row.editor.desktop && !row.editor.vertical && row.savedWidth>0 }
             RowLayout {
-                visible: row.savedWidth>0
+                visible: !row.editor.desktop && !row.editor.vertical && row.savedWidth>0
                 C.SpinBox {
                     Accessible.name: "Width in pixels"
                     from: 20; to: 320; editable:true

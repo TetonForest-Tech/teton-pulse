@@ -15,14 +15,15 @@ PlasmoidItem {
     readonly property var specs: M.slots(cfg.slotsJson)
     readonly property bool vertical: Plasmoid.formFactor===Core.Types.Vertical
     readonly property bool horizontal: Plasmoid.formFactor===Core.Types.Horizontal
+    readonly property bool desktop: !horizontal && !vertical
     readonly property var visibleRows: M.visibleRows(cfg.gaugeCount,cfg.hiddenMask)
     readonly property bool monitor: cfg.alerts && visibleRows.some(i=>specs[i][0]===2)
     Component.onCompleted: {
         const mapped=M.gapFor(cfg.gap)
         if(cfg.gap!==mapped) cfg.gap=mapped
     }
-    implicitWidth: 200
-    implicitHeight: 54
+    implicitWidth: desktop ? 16*K.Units.gridUnit : 200
+    implicitHeight: desktop ? 13*K.Units.gridUnit : 54
     Sensors.Sensor { id: cpu; sensorId: root.monitor ? "cpu/all/maximumTemperature" : "" }
     Support.DataSource {
         id: notifier
@@ -56,11 +57,24 @@ PlasmoidItem {
         Component.onCompleted: reportSpace()
         onTooShortChanged: Qt.callLater(reportSpace)
         onHeightChanged: Qt.callLater(reportSpace)
-        Layout.minimumWidth: root.vertical ? 20 : gauges.implicitWidth
-        Layout.preferredWidth: gauges.implicitWidth
+        Layout.minimumWidth: root.desktop ? desk.minimumWidth : root.vertical ? 20 : gauges.implicitWidth
+        Layout.preferredWidth: root.desktop ? desk.implicitWidth : gauges.implicitWidth
         Layout.maximumWidth: root.horizontal ? gauges.implicitWidth : Infinity
-        Layout.minimumHeight: root.horizontal ? 20 : gauges.implicitHeight
-        Layout.preferredHeight: gauges.implicitHeight
+        Layout.minimumHeight: root.desktop ? desk.minimumHeight : root.horizontal ? 20 : gauges.implicitHeight
+        Layout.preferredHeight: root.desktop ? desk.implicitHeight : gauges.implicitHeight
+        DesktopView {
+            id: desk
+            anchors.fill: parent
+            visible: root.desktop
+            active: root.desktop
+            specs: root.specs
+            shown: root.visibleRows
+            names: root.cfg.desktopNames
+            arrangement: root.cfg.arrangement
+            gap: M.gapFor(root.cfg.gap)
+            hot: root.cfg.hot
+            fahrenheit: root.cfg.fahrenheit
+        }
         Grid {
             id: gauges
             anchors.centerIn: parent
@@ -68,7 +82,7 @@ PlasmoidItem {
             columns: root.vertical ? 1 : root.visibleRows.length
             horizontalItemAlignment: Grid.AlignHCenter
             Repeater {
-                model: root.visibleRows.length
+                model: root.desktop ? 0 : root.visibleRows.length
                 Column {
                     required property int index
                     readonly property int slot: root.visibleRows[index] ?? 0

@@ -12,6 +12,7 @@ ConfigPage {
     property int current: -1
     property bool selectable: false
     function gaugeColor(slot) {
+        if(desktop) return desktopPreview.gaugeColor(slot)
         const index=shown.indexOf(slot)
         const gauge=index>=0 && index<dials.count ? dials.itemAt(index) : null
         return gauge ? gauge.tint : M.colors[specs[slot][2]]
@@ -22,6 +23,8 @@ ConfigPage {
         cfg_hiddenMask=0
         cfg_gap=10
         cfg_showNames=false
+        cfg_desktopNames=true
+        cfg_arrangement=1
         cfg_widths="0,0,0,0,0,0"
         cfg_slotsJson="[]"
         cfg_fahrenheit=true
@@ -40,11 +43,28 @@ ConfigPage {
         Layout.leftMargin: inset
         Layout.rightMargin: inset
         Layout.topMargin: inset
-        Layout.preferredHeight: diameter+2*inset+(page.showCaptions ? smallMetrics.height+inset : 0)+(strip.width>scroll.width ? K.Units.mediumSpacing : 0)
+        Layout.preferredHeight: page.desktop ? desktopPreview.implicitHeight : diameter+2*inset+(page.showCaptions ? smallMetrics.height+inset : 0)+(strip.width>scroll.width ? K.Units.mediumSpacing : 0)
         radius: K.Units.cornerRadius
         color: K.Theme.alternateBackgroundColor
         border.color: Qt.alpha(K.Theme.textColor,0.12)
+        DesktopView {
+            id: desktopPreview
+            anchors.fill: parent
+            visible: page.desktop
+            active: page.desktop
+            previewMode: true
+            specs: page.specs
+            shown: page.shown
+            names: page.cfg_desktopNames
+            arrangement: page.cfg_arrangement
+            gap: M.gapFor(page.cfg_gap)
+            hot: page.cfg_hot
+            fahrenheit: page.cfg_fahrenheit
+            selection: page.selectable ? page.current : -1
+            onChosen: slot => { if(page.selectable) page.current=slot }
+        }
         Flickable {
+            visible: !page.desktop
             id: scroll
             anchors.fill: parent
             clip: true
@@ -72,7 +92,7 @@ ConfigPage {
                 Repeater {
                     id: dials
                     onItemAdded: (index,item) => { if(page.selectable) Qt.callLater(scroll.reveal) }
-                    model: page.shown.length
+                    model: page.desktop ? 0 : page.shown.length
                     PreviewDial {
                         required property int index
                         readonly property int slot: page.shown[index] ?? 0

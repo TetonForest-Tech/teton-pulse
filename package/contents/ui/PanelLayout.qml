@@ -16,9 +16,21 @@ Editor {
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             horizontalAlignment: Text.AlignRight
         }
-        Caption { text: "Spacing:" }
+        Caption { text: "Arrangement:"; visible: page.desktop }
+        C.ComboBox {
+            objectName: "arrangement"
+            Accessible.name: "Arrangement"
+            visible: page.desktop
+            Layout.fillWidth: true
+            Layout.maximumWidth: 260
+            model: ["Row","Grid","List"]
+            currentIndex: page.cfg_arrangement
+            onActivated: page.cfg_arrangement=currentIndex
+        }
+        Caption { text: "Spacing:"; visible: !page.listMode }
         C.ComboBox {
             objectName: "spacing"
+            visible: !page.listMode
             Accessible.name: "Spacing"
             Layout.fillWidth: true
             Layout.maximumWidth: 260
@@ -26,17 +38,21 @@ Editor {
             currentIndex: M.gaps.indexOf(M.gapFor(page.cfg_gap))
             onActivated: page.cfg_gap=M.gaps[currentIndex]
         }
-        Caption { text: "Names:" }
+        Caption { text: "Names:"; visible: !page.listMode }
         C.CheckBox {
             objectName: "names"
             text: "Show under gauges"
-            enabled: !page.cfg_shortPanel
-            checked: page.cfg_showNames && enabled
-            onClicked: page.cfg_showNames=checked
+            visible: !page.listMode
+            enabled: page.desktop || !page.cfg_shortPanel
+            checked: page.desktop ? page.cfg_desktopNames : page.cfg_showNames && enabled
+            onClicked: {
+                if(page.desktop) page.cfg_desktopNames=checked
+                else page.cfg_showNames=checked
+            }
         }
-        Item { visible: page.cfg_shortPanel }
+        Item { visible: !page.desktop && page.cfg_shortPanel }
         C.Label {
-            visible: page.cfg_shortPanel
+            visible: !page.desktop && page.cfg_shortPanel
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             text: "Increase the panel height to make room for names."

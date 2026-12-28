@@ -1,7 +1,16 @@
 import QtQuick.Layouts
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as Core
 
 ColumnLayout {
     property string title
+    // Each Plasma instance owns a separate configuration group.
+    property int placement: Plasmoid?.formFactor ?? Core.Types.Horizontal
+    readonly property bool vertical: placement===Core.Types.Vertical
+    readonly property bool desktop: !vertical && placement!==Core.Types.Horizontal
+    readonly property bool listMode: desktop && cfg_arrangement===2
+    property int cfg_arrangement: 1
+    property bool cfg_desktopNames: true
     property string cfg_slotsJson: "[]"
     property int cfg_gaugeCount: 3
     property int cfg_hiddenMask: 0
