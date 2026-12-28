@@ -2,51 +2,78 @@ import QtQuick
 import QtQuick.Controls as C
 import QtQuick.Layouts
 import org.kde.kirigami as K
+import "Model.js" as M
 
 Editor {
     id: page
-    K.Heading { level: 3; text: "Panel layout" }
     GridLayout {
+        Layout.fillWidth: true
+        Layout.margins: K.Units.largeSpacing
         columns: 2
         columnSpacing: K.Units.largeSpacing
-        rowSpacing: K.Units.mediumSpacing
-        C.Label { text:"Visible gauges" }
-        C.SpinBox { from:1; to:6; value:page.cfg_gaugeCount; onValueModified:page.cfg_gaugeCount=value }
-        C.Label { text:"Spacing" }
-        RowLayout {
-            C.SpinBox { from:0; to:100; editable:true; value:page.cfg_gap; onValueModified:page.cfg_gap=value }
-            C.Label { text:"px" }
+        rowSpacing: K.Units.largeSpacing
+        component Caption: C.Label {
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            horizontalAlignment: Text.AlignRight
         }
-        C.Label { text:"Temperature" }
+        Caption { text: "Spacing:" }
         C.ComboBox {
-            model:["Fahrenheit (°F)","Celsius (°C)"]
-            currentIndex:page.cfg_fahrenheit ? 0 : 1
-            onActivated:page.cfg_fahrenheit=currentIndex===0
+            objectName: "spacing"
+            Accessible.name: "Spacing"
+            Layout.fillWidth: true
+            Layout.maximumWidth: 260
+            model: ["Compact","Normal","Wide"]
+            currentIndex: M.gaps.indexOf(M.gapFor(page.cfg_gap))
+            onActivated: page.cfg_gap=M.gaps[currentIndex]
         }
-    }
-    C.Label {
-        Layout.fillWidth:true
-        wrapMode:Text.Wrap
-        text:"Reducing the count hides the last gauges and keeps their settings. Adjust individual widths under Gauges."
-        opacity:0.8
+        Caption { text: "Names:" }
+        C.CheckBox {
+            objectName: "names"
+            text: "Show under gauges"
+            enabled: !page.cfg_shortPanel
+            checked: page.cfg_showNames && enabled
+            onClicked: page.cfg_showNames=checked
+        }
+        Item { visible: page.cfg_shortPanel }
+        C.Label {
+            visible: page.cfg_shortPanel
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            text: "Increase the panel height to make room for names."
+            color: K.Theme.disabledTextColor
+        }
+        Caption { text: "Temperature:" }
+        C.ComboBox {
+            objectName: "units"
+            Layout.fillWidth: true
+            Layout.maximumWidth: 260
+            Accessible.name: "Temperature"
+            model: ["°F","°C"]
+            currentIndex: page.cfg_fahrenheit ? 0 : 1
+            onActivated: page.cfg_fahrenheit=currentIndex===0
+        }
     }
     Item { Layout.fillHeight:true }
     C.Button {
-        text:"Restore Onyx Classic…"
-        icon.name:"edit-undo"
+        objectName: "defaults"
+        Layout.leftMargin: K.Units.largeSpacing
+        Layout.bottomMargin: K.Units.largeSpacing
+        text: "Reset to defaults"
+        icon.name: "edit-undo-symbolic"
         onClicked: reset.open()
     }
     C.Dialog {
         id: reset
+        objectName: "confirmReset"
         anchors.centerIn: parent
-        width: Math.min(page.width,380)
-        modal:true
-        title:"Restore Onyx Classic?"
-        standardButtons:C.Dialog.Reset | C.Dialog.Cancel
+        width: Math.min(page.width-2*K.Units.largeSpacing,22*K.Units.gridUnit)
+        modal: true
+        title: "Reset to defaults?"
+        standardButtons: C.Dialog.Reset | C.Dialog.Cancel
         contentItem: C.Label {
             wrapMode: Text.Wrap
-            text:"This resets all six gauge slots, spacing, units and alerts. Choose Apply to save the changes."
+            text: "Reset all gauges, their order, colors, sizes, layout and alerts? Choose Apply to save the changes."
         }
-        onReset: { page.restoreClassic(); close() }
+        onReset: { page.restoreDefaults(); close() }
     }
 }

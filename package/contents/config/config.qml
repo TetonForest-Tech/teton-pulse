@@ -2,22 +2,17 @@ import org.kde.plasma.configuration
 ConfigModel {
     ConfigCategory {
         name: "Gauges"
-        icon: "utilities-system-monitor"
+        icon: "view-statistics-symbolic"
         source: "Settings.qml"
     }
     ConfigCategory {
         name: "Layout"
-        icon: "view-grid"
+        icon: "view-grid-symbolic"
         source: "PanelLayout.qml"
     }
     ConfigCategory {
         name: "Alerts"
-        icon: "preferences-desktop-notification"
+        icon: "notifications-symbolic"
         source: "Alerts.qml"
-    }
-    ConfigCategory {
-        name: "Support"
-        icon: "love"
-        source: "SupportOnyx.qml"
     }
 }

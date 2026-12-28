@@ -17,10 +17,11 @@ ConfigPage {
         return gauge ? gauge.tint : M.colors[specs[slot][2]]
     }
     spacing: K.Units.largeSpacing
-    function restoreClassic() {
+    function restoreDefaults() {
         cfg_gaugeCount=3
         cfg_hiddenMask=0
         cfg_gap=10
+        cfg_showNames=false
         cfg_widths="0,0,0,0,0,0"
         cfg_slotsJson="[]"
         cfg_fahrenheit=true
@@ -28,6 +29,8 @@ ConfigPage {
         cfg_hot=90
         current=-1
     }
+    readonly property bool showCaptions: cfg_showNames && !cfg_shortPanel
+    FontMetrics { id: smallMetrics; font: K.Theme.smallFont }
     FontMetrics { id: metrics; font: K.Theme.defaultFont }
     Rectangle {
         id: tray
@@ -37,7 +40,7 @@ ConfigPage {
         Layout.leftMargin: inset
         Layout.rightMargin: inset
         Layout.topMargin: inset
-        Layout.preferredHeight: diameter+2*inset+(strip.width>scroll.width ? K.Units.mediumSpacing : 0)
+        Layout.preferredHeight: diameter+2*inset+(page.showCaptions ? smallMetrics.height+inset : 0)+(strip.width>scroll.width ? K.Units.mediumSpacing : 0)
         radius: K.Units.cornerRadius
         color: K.Theme.alternateBackgroundColor
         border.color: Qt.alpha(K.Theme.textColor,0.12)
@@ -65,7 +68,7 @@ ConfigPage {
                 id: strip
                 x: Math.max(tray.inset,(scroll.width-width)/2)
                 y: tray.inset
-                spacing: Math.max(2*K.Units.smallSpacing,page.cfg_gap)
+                spacing: M.gapFor(page.cfg_gap)
                 Repeater {
                     id: dials
                     onItemAdded: (index,item) => { if(page.selectable) Qt.callLater(scroll.reveal) }
@@ -80,6 +83,16 @@ ConfigPage {
                         hot: page.cfg_hot
                         numberSize: Math.floor(side*0.17)
                         selected: page.selectable && page.current===slot
+                        C.Label {
+                            visible: page.showCaptions
+                            anchors.top: parent.bottom
+                            anchors.topMargin: K.Units.largeSpacing
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
+                            font: K.Theme.smallFont
+                            text: M.shortNames[parent.spec[0]]
+                        }
                         TapHandler {
                             enabled: page.selectable
                             onTapped: page.current=parent.slot

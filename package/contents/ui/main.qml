@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as C
+import org.kde.kirigami as K
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as Core
 import org.kde.plasma.plasma5support as Support
@@ -15,6 +17,10 @@ PlasmoidItem {
     readonly property bool horizontal: Plasmoid.formFactor===Core.Types.Horizontal
     readonly property var visibleRows: M.visibleRows(cfg.gaugeCount,cfg.hiddenMask)
     readonly property bool monitor: cfg.alerts && visibleRows.some(i=>specs[i][0]===2)
+    Component.onCompleted: {
+        const mapped=M.gapFor(cfg.gap)
+        if(cfg.gap!==mapped) cfg.gap=mapped
+    }
     implicitWidth: 200
     implicitHeight: 54
     Sensors.Sensor { id: cpu; sensorId: root.monitor ? "cpu/all/maximumTemperature" : "" }
@@ -38,6 +44,18 @@ PlasmoidItem {
     }
     fullRepresentation: Item {
         id: panel
+        FontMetrics { id: captionFont; font: K.Theme.smallFont }
+        readonly property int captionHeight: Math.ceil(captionFont.height)+K.Units.smallSpacing
+        readonly property bool tooShort: root.horizontal && height < 2*K.Units.gridUnit+captionHeight
+        readonly property bool withNames: root.cfg.showNames && !tooShort
+        // Configuration dialogs use a separate QML engine. Share only the
+        // capability, never overwrite the user's preference as the panel resizes.
+        function reportSpace() {
+            if(height>0 && root.cfg.shortPanel!==tooShort) root.cfg.shortPanel=tooShort
+        }
+        Component.onCompleted: reportSpace()
+        onTooShortChanged: Qt.callLater(reportSpace)
+        onHeightChanged: Qt.callLater(reportSpace)
         Layout.minimumWidth: root.vertical ? 20 : gauges.implicitWidth
         Layout.preferredWidth: gauges.implicitWidth
         Layout.maximumWidth: root.horizontal ? gauges.implicitWidth : Infinity
@@ -46,18 +64,33 @@ PlasmoidItem {
         Grid {
             id: gauges
             anchors.centerIn: parent
-            spacing: root.cfg.gap
+            spacing: M.gapFor(root.cfg.gap)
             columns: root.vertical ? 1 : root.visibleRows.length
             horizontalItemAlignment: Grid.AlignHCenter
             Repeater {
                 model: root.visibleRows.length
-                Gauge {
+                Column {
                     required property int index
-                    spec: root.specs[root.visibleRows[index]]
-                    side: root.horizontal ? Math.max(1,panel.height) : root.vertical ? Math.max(1,panel.width) : 46
-                    slotWidth: root.vertical ? 0 : Number(root.cfg.widths.split(",")[root.visibleRows[index]]) || 0
-                    fahrenheit: root.cfg.fahrenheit
-                    hot: root.cfg.hot
+                    readonly property int slot: root.visibleRows[index] ?? 0
+                    Gauge {
+                        id: reading
+                        spec: root.specs[parent.slot]
+                        side: root.horizontal ? Math.max(1,panel.height-(panel.withNames ? panel.captionHeight : 0)) :
+                              root.vertical ? Math.max(1,panel.width) : 46
+                        slotWidth: root.vertical ? 0 : Number(root.cfg.widths.split(",")[parent.slot]) || 0
+                        fahrenheit: root.cfg.fahrenheit
+                        hot: root.cfg.hot
+                    }
+                    C.Label {
+                        visible: panel.withNames
+                        width: reading.width
+                        height: panel.captionHeight
+                        text: M.shortNames[reading.kind]
+                        font: K.Theme.smallFont
+                        elide: Text.ElideRight
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignBottom
+                    }
                 }
             }
         }

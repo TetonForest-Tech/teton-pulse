@@ -16,3 +16,9 @@ for(let n=1;n<=6;n++) {
         }
     }
 }
+for(let px=0;px<=100;px++) {
+    assert.equal(m.gapFor(px),px<=7 ? 5 : px<=12 ? 10 : 15)
+}
+for(let c=60;c<=100;c++) {
+    for(const f of [false,true]) assert.equal(m.celsius(m.degrees(c,f),f),c)
+}

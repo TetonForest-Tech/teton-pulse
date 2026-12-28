@@ -8,7 +8,9 @@ assert data['KPlugin']['Id'] == 'tech.tetonforest.onyx'
 keys = {e.attrib['name'] for e in ET.parse(config/'main.xml').findall('.//{*}entry')}
 assert keys == set(re.findall(r'property \w+ cfg_(\w+)', (ui/'ConfigPage.qml').read_text()))
 pages = re.findall(r'source: "([^"]+)"', (config/'config.qml').read_text())
-assert len(pages) == 4 and all((ui/name).is_file() for name in pages)
-support = (ui/'SupportOnyx.qml').read_text()
-assert 'preview.open()' in support
-assert all(s not in support for s in ['https:', 'http:', 'openUrlExternally','XMLHttpRequest'])
+assert pages == ['Settings.qml', 'PanelLayout.qml', 'Alerts.qml']
+assert all((ui/name).is_file() for name in pages)
+assert data['KPlugin']['Version']=='0.2.0'
+assert data['KPlugin']['License']=='GPL-3.0-or-later'
+assert data['KPlugin']['BugReportUrl']=='https://tetonforest.tech/onyx-support'
+assert all(icon.endswith('-symbolic') for icon in re.findall(r'icon: "([^"]+)"',(config/'config.qml').read_text()))

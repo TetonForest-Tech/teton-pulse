@@ -2,12 +2,19 @@
     "KPlugin": {
         "Id": "tech.tetonforest.onyx",
         "Name": "Onyx System Monitor",
-        "Description": "One to six panel gauges • Published by Chris Fairfield, Teton Forest Technologies",
-        "Authors": [{"Name":"Chris Fairfield","Website":"https://github.com/cfairfield"}],
+        "Description": "CPU, memory, temperature and fan gauges for your panel or desktop",
+        "Authors": [
+            {
+                "Name": "Chris Fairfield"
+            }
+        ],
         "Category": "System Information",
         "Icon": "utilities-system-monitor",
         "Version": "0.2.0",
-        "License": "GPL-3.0-or-later"
+        "License": "GPL-3.0-or-later",
+        "Website": "https://tetonforest.tech/onyx.html",
+        "BugReportUrl": "https://tetonforest.tech/onyx-support",
+        "Copyright": "© 2026 Teton Forest Technologies, LLC"
     },
     "KPackageStructure": "Plasma/Applet",
     "X-Plasma-API-Minimum-Version": "6.0"

@@ -41,3 +41,11 @@ function movedMask(mask,from,to) {
     const hidden=defaults.map((_,i)=>!!(mask & (1<<i)))
     return reordered(hidden,from,to).reduce((sum,set,i)=>set ? sum|(1<<i) : sum,0)
 }
+
+var gaps=[5,10,15]
+function gapFor(px) {
+    return gaps.reduce((a,b)=>Math.abs(px-b)<Math.abs(px-a) ? b : a)
+}
+function degrees(c,f) { return f ? Math.round(c*9/5+32) : c }
+function celsius(t,f) { return f ? Math.round((t-32)*5/9) : t }
+var shortNames=["CPU","RAM","Temp","RAM %","Swap","Clock","Down","Up","Free","Fan","SSD","Custom"]
