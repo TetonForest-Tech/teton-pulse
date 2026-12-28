@@ -9,7 +9,13 @@ ColumnLayout {
     property string cfg_slotsJson: "[]"
     property int cfg_gaugeCount: 3
     property int cfg_gap: 10
-    property int cfg_size: 46
+    property string cfg_widths: "0,0,0,0,0,0"
+    readonly property int selectedWidth: Number(cfg_widths.split(",")[current]) || 0
+    function setWidth(w) {
+        const widths=cfg_widths.split(",")
+        widths[current]=w
+        cfg_widths=widths.join(",")
+    }
     property bool cfg_fahrenheit: true
     property bool cfg_alerts: true
     property int cfg_hot: 90
@@ -26,6 +32,9 @@ ColumnLayout {
         let copy=M.slots(cfg_slotsJson)
         copy.splice(current+delta,0,copy.splice(current,1)[0])
         cfg_slotsJson=JSON.stringify(copy)
+        const widths=cfg_widths.split(",")
+        widths.splice(current+delta,0,widths.splice(current,1)[0])
+        cfg_widths=widths.join(",")
         current+=delta
     }
     RowLayout {
@@ -33,12 +42,11 @@ ColumnLayout {
         C.SpinBox { Layout.preferredWidth:86; from: 1; to: 6; value: page.cfg_gaugeCount; onValueModified: page.cfg_gaugeCount=value }
         C.Label { text: "Gap (px)" }
         C.SpinBox { Layout.preferredWidth:86; from: 0; to: 100; editable: true; value: page.cfg_gap; onValueModified: page.cfg_gap=value }
-        C.Label { text: "Size (px)" }
-        C.SpinBox { Layout.preferredWidth:86; from: 24; to: 96; editable: true; value: page.cfg_size; onValueModified: page.cfg_size=value }
+
     }
     C.ScrollView {
         Layout.fillWidth: true
-        Layout.preferredHeight: page.cfg_size+24
+        Layout.preferredHeight: 70
         clip: true
         Row {
             spacing: page.cfg_gap
@@ -47,7 +55,8 @@ ColumnLayout {
                 Gauge {
                     required property int index
                 Layout.preferredWidth: 36
-                    side: page.cfg_size
+                    side: 46
+                    slotWidth: Number(page.cfg_widths.split(",")[index]) || 0
                     spec: page.specs[index]
                     fahrenheit: page.cfg_fahrenheit
                     hot: page.cfg_hot
@@ -69,6 +78,21 @@ ColumnLayout {
         }
         C.Button { Layout.preferredWidth:36; text: "←"; enabled: page.current>0; onClicked: page.move(-1) }
         C.Button { Layout.preferredWidth:36; text: "→"; enabled: page.current+1<page.cfg_gaugeCount; onClicked: page.move(1) }
+    }
+    RowLayout {
+        C.Label { text: "Width" }
+        C.CheckBox {
+            text: "Match panel height"
+            checked: page.selectedWidth===0
+            onClicked: page.setWidth(checked ? 0 : 46)
+        }
+        C.SpinBox {
+            from: 20; to: 320; editable: true
+            visible: page.selectedWidth>0
+            value: page.selectedWidth || 46
+            onValueModified: page.setWidth(value)
+        }
+        C.Label { text: "px"; visible: page.selectedWidth>0 }
     }
     K.FormLayout {
         Layout.fillWidth: true
@@ -111,7 +135,7 @@ ColumnLayout {
         C.Button {
             text: "Restore Onyx Classic"
             onClicked: {
-                page.cfg_gaugeCount=3; page.cfg_gap=10; page.cfg_size=46
+                page.cfg_gaugeCount=3; page.cfg_gap=10; page.cfg_widths="0,0,0,0,0,0"
                 page.cfg_slotsJson="[]"; page.cfg_fahrenheit=true
                 page.cfg_alerts=true; page.cfg_hot=90; page.current=0
             }

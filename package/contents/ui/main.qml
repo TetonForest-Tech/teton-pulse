@@ -53,7 +53,8 @@ PlasmoidItem {
                 Gauge {
                     required property int index
                     spec: root.specs[index]
-                    side: Math.max(12, Math.min(root.cfg.size,root.horizontal ? panel.height : root.vertical ? panel.width/1.65 : root.cfg.size))
+                    side: root.horizontal ? Math.max(1,panel.height) : root.vertical ? Math.max(1,panel.width) : 46
+                    slotWidth: root.vertical ? 0 : Number(root.cfg.widths.split(",")[index]) || 0
                     fahrenheit: root.cfg.fahrenheit
                     hot: root.cfg.hot
                 }

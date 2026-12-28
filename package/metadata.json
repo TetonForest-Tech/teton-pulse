@@ -6,7 +6,7 @@
         "Authors": [{"Name":"Chris Fairfield","Website":"https://github.com/cfairfield"}],
         "Category": "System Information",
         "Icon": "utilities-system-monitor",
-        "Version": "0.1.0",
+        "Version": "0.1.1",
         "License": "GPL-3.0-or-later"
     },
     "KPackageStructure": "Plasma/Applet",

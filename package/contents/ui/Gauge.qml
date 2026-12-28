@@ -8,6 +8,7 @@ Item {
     id: g
     required property var spec
     required property real side
+    required property real slotWidth
     required property bool fahrenheit
     required property int hot
     readonly property int kind: spec[0]
@@ -22,7 +23,7 @@ Item {
     readonly property string label: !valid ? "—" : temp ? Math.round(fahrenheit ? val*1.8+32 : val)+(fahrenheit?"°F":"°C") :
         kind===0 || kind===3 ? val.toFixed(1)+"%" : [1,4,8].includes(kind) ? (val/1073741824).toFixed(1)+" GiB" :
         kind===9 ? Math.round(val)+" rpm" : sensor.formattedValue
-    width: Math.round(side * ([1,3,5].includes(mode) ? 1.65 : mode===4 ? 1.25 : 1))
+    width: slotWidth || side
     height: side
     Sensors.Sensor { id: sensor; sensorId: M.ids[g.kind] || g.spec[3] }
     property var samples: []
@@ -74,11 +75,11 @@ Item {
             }
             if (styleId===1 || styleId===3) return
             const half=styleId===4
-            const r=half ? width*0.44 : height*0.44
+            const r=Math.min(width*0.44,height*(half ? 0.64 : 0.44))
             const y=half ? height*0.72 : height/2
             const start=half ? pi : -pi/2
             const span=half ? pi : pi*2
-            ctx.lineWidth=height*0.096
+            ctx.lineWidth=Math.min(width,height)*0.096
             function stroke(a,b) {
                 ctx.beginPath()
                 ctx.arc(width/2,y,r,a,b)
@@ -101,7 +102,7 @@ Item {
     Text {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: g.mode===4 ? height*0.27 : 0
-        width: parent.width*([0,2,4].includes(g.mode)?0.755:0.94)
+        width: [0,2,4].includes(g.mode) ? Math.min(g.width,g.height*(g.mode===4?1.45:1))*0.755 : g.width*0.94
         height: g.side*0.52
         text: g.label
         color: g.mode===3 ? g.tint : g.mode===1 ? "white" : Kirigami.Theme.textColor
