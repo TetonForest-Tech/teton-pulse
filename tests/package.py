@@ -20,5 +20,7 @@ help_page=(ui/'Help.qml').read_text()
 assert 'metadata.website' in help_page and 'metadata.bugReportUrl' in help_page
 assert not any(s in help_page for s in ['XMLHttpRequest', 'Qt.openUrlExternally', 'http://', 'https://'])
 icon = data['KPlugin']['Icon']
-assert icon == '/icons/onyx.svg'
-assert ET.parse(package/'contents'/icon.lstrip('/')).getroot().get('viewBox') == '0 0 128 128'
+assert icon == '/icons/tft_gauge.png'
+assert (package/'contents'/icon.lstrip('/')).read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
+for source in [help_page,(config/'config.qml').read_text()]:
+    assert f'Qt.resolvedUrl("..{icon}")' in source

@@ -9,7 +9,7 @@
             }
         ],
         "Category": "System Information",
-        "Icon": "/icons/onyx.svg",
+        "Icon": "/icons/tft_gauge.png",
         "Version": "0.2.0",
         "License": "GPL-3.0-or-later",
         "Website": "https://tetonforest.tech/onyx.html",
