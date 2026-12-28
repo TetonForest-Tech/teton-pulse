@@ -15,4 +15,9 @@ ConfigModel {
         icon: "notifications-symbolic"
         source: "Alerts.qml"
     }
+    ConfigCategory {
+        name: "Help"
+        icon: "help-contents-symbolic"
+        source: "Help.qml"
+    }
 }

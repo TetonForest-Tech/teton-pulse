@@ -10,6 +10,7 @@ Right-click Onyx and open its settings. Select Apply before switching pages to k
 - **Gauges** — Click a live reading or select Edit. Change the sensor, style, color or width. Drag the handle or focus it and use Up and Down to move a gauge. The eye toggles visibility. Add gauge retrieves the next saved slot.
 - **Layout** — Choose Compact (5 px), Normal (10 px) or Wide (15 px) and °F or °C. Existing spacing maps to the nearest choice. Toggle names when there is room. Reset to defaults requires confirmation and Apply.
 - **Alerts** — Change the threshold in your preferred unit. It also controls temperature colors. Onyx stores the value in whole degrees Celsius.
+- **Help** — Expand any topic to read it offline. The two website links open in your browser only when selected.
 - **About** — Plasma displays the publisher information and website and support links.
 
 ## Desktop and panel copies
