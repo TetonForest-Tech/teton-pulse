@@ -133,23 +133,12 @@ ConfigPage {
                 level: 3
                 text: "Online resources"
             }
-            Flow {
-                Layout.fillWidth: true
-                spacing: K.Units.largeSpacing*2
-                K.UrlButton {
-                    id: site
-                    objectName: "website"
-                    text: "Teton Pulse website"
-                    url: page.metadata.website
-                    onActiveFocusChanged: if(activeFocus) Qt.callLater(scroll.reveal,site)
-                }
-                K.UrlButton {
-                    id: support
-                    objectName: "support"
-                    text: "Get support"
-                    url: page.metadata.bugReportUrl
-                    onActiveFocusChanged: if(activeFocus) Qt.callLater(scroll.reveal,support)
-                }
+            K.UrlButton {
+                id: site
+                objectName: "website"
+                text: "Teton Pulse website"
+                url: page.metadata.website
+                onActiveFocusChanged: if(activeFocus) Qt.callLater(scroll.reveal,site)
             }
         }
     }

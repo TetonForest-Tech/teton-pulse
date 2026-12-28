@@ -12,12 +12,12 @@ assert pages == ['Settings.qml', 'PanelLayout.qml', 'Alerts.qml', 'Help.qml']
 assert all((ui/name).is_file() for name in pages)
 assert data['KPlugin']['Version']=='0.2.0'
 assert data['KPlugin']['License']=='GPL-3.0-or-later'
-assert data['KPlugin']['BugReportUrl']=='https://tetonforest.tech/onyx-support'
+assert 'BugReportUrl' not in data['KPlugin']
 assert all(icon.endswith('-symbolic') for icon in re.findall(r'icon: "([^"]+)"',(config/'config.qml').read_text()))
 
-assert data['KPlugin']['Website']=='https://tetonforest.tech/onyx.html'
+assert data['KPlugin']['Website']=='https://tetonforest.tech/teton-pulse.html'
 help_page=(ui/'Help.qml').read_text()
-assert 'metadata.website' in help_page and 'metadata.bugReportUrl' in help_page
+assert 'metadata.website' in help_page and 'metadata.bugReportUrl' not in help_page
 assert not any(s in help_page for s in ['XMLHttpRequest', 'Qt.openUrlExternally', 'http://', 'https://'])
 icon = data['KPlugin']['Icon']
 assert icon == '/icons/tft_gauge.png'

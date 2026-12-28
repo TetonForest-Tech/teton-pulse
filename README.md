@@ -1,42 +1,59 @@
-# Teton Pulse
+<p align="center"><img src="package/contents/icons/tft_gauge.png" alt="" width="84"></p>
 
-**Publisher** · [Chris Fairfield](https://github.com/cfairfield) · Teton Forest Technologies  
-**0.2.0** · Local testing build for KDE Plasma 6
+<h1 align="center">Teton Pulse</h1>
 
-![Three live gauges showing CPU use, used memory and the maximum CPU temperature](preview.png)
+<p align="center">A customizable system monitor for your KDE Plasma 6 panel and desktop.</p>
 
-Right-click Teton Pulse and open its settings. Select Apply before switching pages to keep edits.
+<p align="center"><b>0.2.0 · Testing build</b> &nbsp; · &nbsp; Linux &nbsp; · &nbsp; <a href="LICENSE">GPL-3.0-or-later</a></p>
 
-- **Gauges** — Click a live reading or select Edit. Change the sensor, style, color or width. Drag the handle or focus it and use Up and Down to move a gauge. The eye toggles visibility. Add gauge retrieves the next saved slot.
-- **Layout** — Choose Compact (5 px), Normal (10 px) or Wide (15 px) and °F or °C. Existing spacing maps to the nearest choice. Toggle names when there is room. Reset to defaults requires confirmation and Apply.
-- **Alerts** — Change the threshold in your preferred unit. It also controls temperature colors. Teton Pulse stores the value in whole degrees Celsius.
-- **Help** — Expand any topic to read it offline. The two website links open in your browser only when selected.
-- **About** — Plasma displays the publisher information and website and support links.
+<p align="center"><img src="web/teton-pulse-assets/row.png" width="590" alt="CPU load, memory use, hottest CPU and fan speed displayed in a row"></p>
 
-## Desktop and panel copies
+Choose one to six readings, give each a color and display style, and drag them into order. Keep a few gauges on your panel and put a more detailed view on your desktop. Each instance stores its own settings.
 
-Add a separate Teton Pulse widget to the desktop to keep your existing panel setup. Each instance stores its own sensors, order, visibility, colors, alert settings and layout. The desktop defaults to Grid with names enabled. Row places every gauge on one line. List displays the name, bar and value together, so it temporarily hides the spacing, names and style controls. Changing arrangements preserves those choices. Resize the desktop widget to adjust gauge size.
+| Grid | List |
+| --- | --- |
+| ![Grid of four gauges](web/teton-pulse-assets/grid.png) | ![Sensor names, horizontal bars and values](web/teton-pulse-assets/list.png) |
 
-The panel defaults to names off. Horizontal panels allow individual widths. Vertical panels stack gauges and fit them to the panel width. When the panel is too short to display names the preference is preserved until it fits again.
+## Install
 
-## Local installation
+You need KDE Plasma 6, KDE System Monitor sensors and Plasma 5 Support for Plasma 6. Notifications use `/usr/bin/notify-send`. Available sensors depend on your hardware and drivers.
 
-From the repository directory run `kpackagetool6 -t Plasma/Applet -i ./package`. For local upgrades use `kpackagetool6 -t Plasma/Applet -u ./package`. Log out and back in if Plasma caches the old code. To uninstall remove the panel widget and run `kpackagetool6 -t Plasma/Applet -r tech.tetonforest.onyx`.
+If you have the packaged widget, open **Add Widgets → Get New Widgets → Install Widget From Local File** and select `Teton-Pulse.plasmoid`. Otherwise, from the source directory, run
 
-Requires KDE System Monitor sensors, Plasma 5 support's executable engine for Plasma 6 and /usr/bin/notify-send for notifications. Dell fan and NVMe IDs vary by machine. For other hardware, choose Custom KDE ID and supply a numeric sensor. Missing readings show a dash. History stores up to 30 samples in memory. On horizontal panels, each gauge fills the available panel height. Under Size, Fit to panel height makes the selected gauge square. Uncheck it for a fixed width of 20–320 logical pixels. The settings preview uses enlarged readings. Vertical panels use square gauges. Network charts use a 10 MiB/s fallback scale when KDE supplies no maximum.
+```sh
+kpackagetool6 -t Plasma/Applet -i ./package
+```
 
-## CPU alerts
+Find **Teton Pulse** in Add Widgets and drag it to the desktop or panel. Right-click it to open the settings. Use **Apply** to save changes before switching pages.
 
-With Hottest CPU visible, Teton Pulse checks every two seconds. The default hot threshold is 90°C (194°F). It sends a notification after six seconds at or above that level or on a sample at least 5°C hotter. A reading 5°C below the threshold resets the alert. Temperature colors are automatic. Other sensors do not trigger notifications. Disable alerts in either Teton Pulse or a second temperature widget to avoid duplicate notifications.
+## Make it yours
 
-This build uses local KDE sensors. It does not modify CPU profiles or fan controls. It is a display aid, not a hardware safety mechanism.
+- **Gauges** — Pick a sensor, style and color. Drag the handle to reorder, or focus it and press Up or Down. The eye hides a gauge without deleting its settings.
+- **Layout** — Choose spacing and temperature units. Switch between Row, Grid and List on the desktop. Vertical panels stack automatically.
+- **Alerts** — Keep Hottest CPU visible to receive warnings. At the default threshold, Teton Pulse checks every two seconds and notifies you after six seconds at or above 90°C (194°F), or on a sample at 95°C (203°F) or higher. Cooling to 85°C (185°F) re-arms the alert.
+- **Help** — Read the offline guide for setup, keyboard controls and troubleshooting. A dash indicates a missing reading.
 
-Licensed under GPL-3.0-or-later.
+<details>
+<summary>See the gauge editor</summary>
 
+![The gauge editor, showing memory settings and the live preview](settings-preview.png)
+</details>
 
-## Local checks
+## Updates and removal
 
-Run `node tests/model.cjs` and `python3 tests/package.py`. The Qt Quick tests in `tests/qml` use the Qt 6 Quick Test runner with KDE components, a local KSystemStats session and a Qt Quick display. Run the following from the repository root to keep screenshots in a temporary directory.
+Upgrade from the source directory with `kpackagetool6 -t Plasma/Applet -u ./package`. If Plasma still shows the old version, log out and back in. The original identifier is retained to preserve existing settings. To uninstall, remove the widget from your panel or desktop and run `kpackagetool6 -t Plasma/Applet -r tech.tetonforest.onyx`.
+
+## Test and package
+
+```sh
+node tests/model.cjs
+python3 tests/package.py
+python3 build.py
+```
+
+The build creates a standalone product page with the widget and matching source package in `dist/`. Open `dist/teton-pulse.html` to preview it offline. The build does not publish anything.
+
+The UI tests in `tests/qml` use the Qt 6 Quick Test runner, KDE components and a local sensor session. Run them from a temporary directory to keep the screenshots separate.
 
 ```sh
 tests="$PWD/tests/qml"
@@ -44,4 +61,6 @@ out=$(mktemp -d)
 (cd "$out" && QT_SCALE_FACTOR=1 QT_QUICK_BACKEND=software qmltestrunner -input "$tests")
 ```
 
-Use the Qt 6 runner installed by your distribution. Repeat with scale factor 1.5 and the other Breeze color scheme. The long-value test substitutes fixed strings solely to exercise text layout.
+## Credits
+
+Published by [Chris Fairfield](https://github.com/cfairfield) for **Teton Forest Technologies, LLC**. See the [change history](CHANGELOG.md) and [license](LICENSE).

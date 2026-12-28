@@ -11,7 +11,7 @@ Rectangle {
     Onyx.Help {
         id: help
         anchors.fill: parent
-        metadata: ({website:"https://tetonforest.tech/onyx.html",bugReportUrl:"https://tetonforest.tech/onyx-support"})
+        metadata: ({website:"https://tetonforest.tech/teton-pulse.html"})
     }
     TestCase {
         name: "Help"
@@ -49,10 +49,7 @@ Rectangle {
             const site=findChild(help,"website")
             verify(site.activeFocus)
             compare(String(site.url),help.metadata.website)
-            keyClick(Qt.Key_Tab)
-            const support=findChild(help,"support")
-            verify(support.activeFocus)
-            compare(String(support.url),help.metadata.bugReportUrl)
+            verify(!findChild(help,"support"))
             capture("help-narrow")
         }
     }
