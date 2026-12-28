@@ -20,9 +20,11 @@ Item {
     readonly property real limit: temp ? 100 : kind===9 ? 4000 : sensor.maximum>0 ? sensor.maximum :
         kind===5 ? 5000 : kind===6 || kind===7 ? 10485760 : 100
     readonly property real ratio: valid ? Math.max(0,Math.min(1,val/limit)) : 0
+    readonly property bool fan: kind===9 || (kind===11 && /\/fan[0-9]+$/.test(spec[3]))
+    readonly property string rpm: valid ? Math.round(val).toLocaleString(Qt.locale("en_US"),"f",0) : "—"
     readonly property string label: !valid ? "—" : temp ? Math.round(fahrenheit ? val*1.8+32 : val)+(fahrenheit?"°F":"°C") :
         kind===0 || kind===3 ? val.toFixed(1)+"%" : [1,4,8].includes(kind) ? (val/1073741824).toFixed(1)+" GiB" :
-        kind===9 ? Math.round(val)+" rpm" : sensor.formattedValue
+        fan ? rpm+" RPM" : sensor.formattedValue
     width: slotWidth || side
     height: side
     Sensors.Sensor { id: sensor; sensorId: M.ids[g.kind] || g.spec[3] }
@@ -100,16 +102,34 @@ Item {
         }
     }
     Text {
+        id: reading
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: g.mode===4 ? height*0.27 : 0
+        anchors.verticalCenterOffset: g.fan ? (g.mode===4 ? 0.055 : -0.135)*g.height : g.mode===4 ? height*0.27 : 0
         width: [0,2,4].includes(g.mode) ? Math.min(g.width,g.height*(g.mode===4?1.45:1))*0.755 : g.width*0.94
         height: g.side*0.52
-        text: g.label
+        text: g.fan ? g.rpm : g.label
         color: g.mode===3 ? g.tint : g.mode===1 ? "white" : Kirigami.Theme.textColor
         style: g.mode===1 || g.mode===5 ? Text.Outline : Text.Normal
         styleColor: "#80000000"
-        font.pixelSize: Math.round(g.side*0.35)
+        font.pixelSize: Math.round(g.side*(g.fan ? 0.44 : 0.35))
         minimumPixelSize: 6
+        fontSizeMode: Text.Fit
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+    Text {
+        visible: g.fan
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: g.height*(g.mode===4 ? 0.345 : 0.195)
+        width: reading.width
+        height: g.height*0.27
+        text: "RPM"
+        color: reading.color
+        style: reading.style
+        styleColor: reading.styleColor
+        font.pixelSize: Math.max(6,Math.round(g.height*0.23))
+        font.weight: Font.DemiBold
+        minimumPixelSize: 5
         fontSizeMode: Text.Fit
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
