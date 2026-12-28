@@ -1,7 +1,7 @@
 # Onyx System Monitor
 
 **Publisher** · [Chris Fairfield](https://github.com/cfairfield) · Teton Forest Technologies  
-**0.1.2** · Local testing build for KDE Plasma 6
+**0.1.3** · Local testing build for KDE Plasma 6
 
 ![Three live gauges showing CPU use, used memory and the maximum CPU temperature](preview.png)
 
