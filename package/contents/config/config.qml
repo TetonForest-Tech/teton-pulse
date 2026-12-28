@@ -2,7 +2,7 @@ import org.kde.plasma.configuration
 ConfigModel {
     ConfigCategory {
         name: "Gauges"
-        icon: "view-statistics-symbolic"
+        icon: "speedometer-symbolic"
         source: "Settings.qml"
     }
     ConfigCategory {

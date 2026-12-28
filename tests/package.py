@@ -19,3 +19,6 @@ assert data['KPlugin']['Website']=='https://tetonforest.tech/onyx.html'
 help_page=(ui/'Help.qml').read_text()
 assert 'metadata.website' in help_page and 'metadata.bugReportUrl' in help_page
 assert not any(s in help_page for s in ['XMLHttpRequest', 'Qt.openUrlExternally', 'http://', 'https://'])
+icon = data['KPlugin']['Icon']
+assert icon == '/icons/onyx.svg'
+assert ET.parse(package/'contents'/icon.lstrip('/')).getroot().get('viewBox') == '0 0 128 128'
