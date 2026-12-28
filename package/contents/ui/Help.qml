@@ -15,7 +15,7 @@ ConfigPage {
     readonly property var topics: [
         {
             name: "Set up your gauges",
-            icon: Qt.resolvedUrl("../icons/gauges-symbolic.svg").toString(),
+            icon: "view-statistics-symbolic",
             body: "Open <b>Gauges</b> and choose <b>Edit</b> beside a reading. Pick a sensor, style and color. Use <b>Add gauge</b> for up to six readings, then choose <b>Apply</b> to save."
         },
         {

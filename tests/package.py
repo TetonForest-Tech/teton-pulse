@@ -22,7 +22,3 @@ assert not any(s in help_page for s in ['XMLHttpRequest', 'Qt.openUrlExternally'
 icon = data['KPlugin']['Icon']
 assert icon == '/icons/onyx.svg'
 assert ET.parse(package/'contents'/icon.lstrip('/')).getroot().get('viewBox') == '0 0 128 128'
-gauge_icon=package/'contents/icons/gauges-symbolic.svg'
-assert ET.parse(gauge_icon).getroot().get('viewBox')=='0 0 32 32'
-for page in [config/'config.qml',ui/'Help.qml']:
-    assert '../icons/gauges-symbolic.svg' in page.read_text()

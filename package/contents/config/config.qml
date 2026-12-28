@@ -2,7 +2,7 @@ import org.kde.plasma.configuration
 ConfigModel {
     ConfigCategory {
         name: "Gauges"
-        icon: Qt.resolvedUrl("../icons/gauges-symbolic.svg").toString()
+        icon: "view-statistics-symbolic"
         source: "Settings.qml"
     }
     ConfigCategory {
