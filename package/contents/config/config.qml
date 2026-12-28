@@ -2,7 +2,7 @@ import org.kde.plasma.configuration
 ConfigModel {
     ConfigCategory {
         name: "Gauges"
-        icon: "speedometer-symbolic"
+        icon: Qt.resolvedUrl("../icons/gauges-symbolic.svg").toString()
         source: "Settings.qml"
     }
     ConfigCategory {
