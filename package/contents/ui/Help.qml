@@ -37,7 +37,7 @@ ConfigPage {
         {
             name: qsTr("Missing readings or notifications"),
             icon: "help-contextual-symbolic",
-            body: qsTr("A dash (—) means no reading is available. Check for the sensor in <b>Plasma System Monitor</b>. Fan and SSD identifiers vary by device. In <b>Gauges</b>, choose <b>Edit → Browse sensors</b> to search by device, unit or ID. For automatic choices the first matching device is used. Set Maximum in native units if the sensor has no range. Zero restores automatic scaling. For missing alerts, check that Hottest CPU is visible and desktop notifications are enabled.")
+            body: qsTr("A dash (—) means no reading is available. Check for the sensor in <b>Plasma System Monitor</b>. Fan and SSD identifiers vary by device. In <b>Gauges</b>, choose <b>Edit → Browse sensors</b> to search by device, unit or ID. For <b>Fan speed</b> or <b>Drive temperature</b>, choose a device or select <b>Fastest fan</b> or <b>Hottest drive</b>. Automatic prefers a CPU fan, otherwise the first available reading. Choose <b>Refresh hardware</b> to scan again. Multiple drivers may report the same physical fan. Click a gauge to see the exact KDE ID, raw reading and units. Set Maximum in native units if the sensor has no range. Zero restores automatic scaling. For missing alerts, check that Hottest CPU is visible and desktop notifications are enabled.")
         }
     ]
 

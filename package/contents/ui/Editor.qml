@@ -10,6 +10,9 @@ ConfigPage {
     readonly property var specs: M.slots(cfg_slotsJson)
     readonly property var shown: M.visibleRows(Math.max(1,Math.min(6,cfg_gaugeCount)),cfg_hiddenMask)
     readonly property bool monitoring: shown.some(i=>specs[i][0]===2)
+    property Hardware hardware: Hardware {
+        active: page.specs.slice(0,page.cfg_gaugeCount).some(s=>[18,19].includes(M.family(s[0])))
+    }
     property int current: -1
     property bool selectable: false
     function gaugeColor(slot) {
@@ -65,6 +68,7 @@ ConfigPage {
             visible: page.desktop
             active: page.desktop
             previewMode: true
+            hardware: page.hardware
             specs: page.specs
             fontChoice: page.cfg_gaugeFont
             limits: page.cfg_limits
@@ -113,6 +117,7 @@ ConfigPage {
                         side: tray.diameter
                         slotWidth: page.vertical ? 0 : Number(page.cfg_widths.split(",")[slot]) || 0
                         upper: Number(page.cfg_limits.split(",")[slot]) || 0
+                        hardware: page.hardware
                         spec: page.specs[slot]
                         fahrenheit: page.cfg_fahrenheit
                         hot: page.cfg_hot

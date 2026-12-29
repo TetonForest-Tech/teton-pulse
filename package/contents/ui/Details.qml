@@ -47,8 +47,38 @@ C.Popup {
         C.Label {
             Layout.fillWidth: true
             visible: !popup.gauge.valid
-            text: qsTr("Open Gauges → Edit → Browse sensors to choose a replacement.")
+            text: qsTr("Open Gauges → Edit to choose another device or browse sensors.")
             wrapMode: Text.Wrap
+        }
+        C.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
+            text: popup.gauge.sourceName
+            visible: text!==popup.gauge.title
+        }
+        C.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WrapAnywhere
+            font: K.Theme.smallFont
+            textFormat: Text.PlainText
+            text: popup.gauge.sourceId
+            visible: text.length>0
+        }
+        C.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
+            text: qsTr("Raw reading: %1").arg(popup.gauge.rawReading)
+                +(popup.gauge.fan && popup.gauge.reportedMaximum>0
+                  ? qsTr(" · Hardware maximum: %1 RPM").arg(popup.gauge.reportedMaximum) : "")
+        }
+        C.Button {
+            visible: popup.gauge.deviceGauge && !!popup.gauge.hardware
+            enabled: !popup.gauge.hardware?.scanning
+            text: qsTr("Refresh hardware")
+            icon.name: "view-refresh-symbolic"
+            onClicked: popup.gauge.hardware.refresh()
         }
         C.Label { text: qsTr("Last 60 seconds · automatic scale"); font: K.Theme.smallFont }
         Rectangle {

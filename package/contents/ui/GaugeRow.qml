@@ -14,6 +14,10 @@ Item {
     readonly property bool shown: editor.shown.includes(position)
     readonly property bool protectedRow: shown && editor.shown.length===1
     readonly property bool thermal: [2,10,13,19].includes(spec[0]) || (spec[0]===11 && /\/temp(erature|[0-9]+)$/.test(spec[3]))
+    readonly property int family: M.family(spec[0])
+    readonly property bool isDevice: [18,19].includes(family)
+    readonly property string pin: M.selector(spec)
+    readonly property var selectedDevice: isDevice ? M.choose(family,pin,editor.hardware.readings) : null
     readonly property string sensorName: spec[0]===11 && spec[3] ? spec[3] : M.names[spec[0]]
     readonly property int savedWidth: Number(editor.cfg_widths.split(",")[position]) || 0
     readonly property string moveHint: "Move "+sensorName+". Drag or use Up and Down."
@@ -133,9 +137,58 @@ Item {
                 Accessible.name: qsTr("Sensor")
                 Layout.fillWidth: true
                 Layout.maximumWidth: 260
-                model: M.names
-                currentIndex: row.spec[0]
-                onActivated: row.editor.update(row.position,0,currentIndex)
+                objectName: "sensorType"
+                model: M.sensorKinds.map(k=>M.names[k])
+                currentIndex: M.sensorKinds.indexOf(row.family)
+                onActivated: {
+                    const k=M.sensorKinds[currentIndex]
+                    if(k!==row.family) row.editor.setSensor(row.position,k,"",k===11 ? row.spec[3] : "")
+                }
+            }
+            Caption { text: qsTr("Device:"); visible: row.isDevice }
+            C.ComboBox {
+                id: devices
+                objectName: "device"
+                Accessible.name: qsTr("Device")
+                visible: row.isDevice
+                Layout.fillWidth: true
+                Layout.maximumWidth: 260
+                textRole: "label"
+                model: row.isDevice ? M.choices(row.family,row.pin,row.editor.hardware.devices) : []
+                currentIndex: model.findIndex(d=>d.token===row.pin)
+                onActivated: index=>{
+                    const selection=model[index]
+                    if(selection && selection.token!==row.pin)
+                        row.editor.setSensor(row.position,row.family,selection.token)
+                }
+                C.ToolTip.visible: hovered || visualFocus
+                C.ToolTip.text: currentText
+            }
+            Item { visible: row.isDevice }
+            C.Label {
+                objectName: "deviceState"
+                visible: row.isDevice
+                Layout.fillWidth: true
+                Layout.maximumWidth: 260
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                readonly property var device: row.selectedDevice
+                readonly property bool available: !!device && isFinite(device.value)
+                text: available ? device.label+" · "+(row.family===18 ?
+                        qsTr("%1 RPM").arg(device.value.toLocaleString(Qt.locale(),"f",0)) :
+                        Math.round(row.editor.cfg_fahrenheit ? device.value*1.8+32 : device.value)+(row.editor.cfg_fahrenheit ? "°F" : "°C"))
+                    : row.editor.hardware.scanning ? qsTr("Looking for devices…")
+                    : qsTr("Reading unavailable. Refresh hardware or select a replacement. Your selection stays in place.")
+                color: available || row.editor.hardware.scanning ? K.Theme.textColor : K.Theme.negativeTextColor
+            }
+            Item { visible: row.isDevice }
+            C.Button {
+                visible: row.isDevice
+                objectName: "refreshHardware"
+                icon.name: "view-refresh-symbolic"
+                text: qsTr("Refresh hardware")
+                enabled: !row.editor.hardware.scanning
+                onClicked: row.editor.hardware.refresh()
             }
             Item {}
             C.Button {
@@ -148,8 +201,7 @@ Item {
                     id: picker
                     objectName: "picker"
                     onPicked: key=>{
-                        row.editor.update(row.position,3,key)
-                        row.editor.update(row.position,0,11)
+                        row.editor.setSensor(row.position,11,"",key)
                     }
                 }
             }

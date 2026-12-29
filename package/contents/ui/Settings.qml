@@ -21,8 +21,17 @@ Editor {
     function update(row,key,value) {
         if(key===0 || key===3) cfg_limits=M.replaced(cfg_limits,row,0)
         const copy=M.slots(cfg_slotsJson)
-        if(cfg_slotsJson==="[]" && cfg_gaugeCount<=3) copy[3][0]=18
+        if(key===0) copy[row].length=4
         copy[row][key]=value
+        cfg_slotsJson=JSON.stringify(copy)
+    }
+    function setSensor(row,kind,token="",custom="") {
+        const copy=M.slots(cfg_slotsJson)
+        const s=copy[row]
+        if(s[0]!==kind || M.selector(s)!==token || s[3]!==custom)
+            cfg_limits=M.replaced(cfg_limits,row,0)
+        copy[row]=[kind,s[1],s[2],custom]
+        if(token) copy[row].push(token)
         cfg_slotsJson=JSON.stringify(copy)
     }
     function setWidth(row,value) {
@@ -55,7 +64,6 @@ Editor {
         cfg_hiddenMask&=(1<<cfg_gaugeCount)-1
         const fresh=M.slots(cfg_slotsJson)
         fresh[cfg_gaugeCount]=M.defaults[cfg_gaugeCount].slice()
-        if(cfg_gaugeCount===3) fresh[3][0]=18
         cfg_slotsJson=JSON.stringify(fresh)
         cfg_widths=M.replaced(cfg_widths,cfg_gaugeCount,0)
         cfg_manualWidths=M.replaced(cfg_manualWidths,cfg_gaugeCount,46)
@@ -160,7 +168,6 @@ Editor {
                     text: qsTr("Add gauge")
                     onClicked: {
                         if(page.cfg_gaugeCount>=6) return
-                        if(page.cfg_gaugeCount===3 && page.cfg_slotsJson==="[]") page.update(3,0,18)
                         page.cfg_hiddenMask&=~(1<<page.cfg_gaugeCount)
                         page.cfg_gaugeCount++
                         page.current=page.cfg_gaugeCount-1

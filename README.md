@@ -4,7 +4,7 @@
 
 <p align="center">A customizable system monitor for your KDE Plasma 6 panel and desktop.</p>
 
-<p align="center"><b>0.9.1 · Testing build</b> &nbsp; · &nbsp; Linux &nbsp; · &nbsp; <a href="LICENSE">GPL-3.0-or-later</a></p>
+<p align="center"><b>0.9.2 · Testing build</b> &nbsp; · &nbsp; Linux &nbsp; · &nbsp; <a href="LICENSE">GPL-3.0-or-later</a></p>
 
 <p align="center"><img src="web/teton-pulse-assets/row.png" width="590" alt="CPU load, memory use, hottest CPU and fan speed displayed in a row"></p>
 
@@ -25,6 +25,14 @@ kpackagetool6 -t Plasma/Applet -i ./package
 ```
 
 Find **Teton Pulse** in Add Widgets and drag it to the desktop or panel. Right-click it to open the settings. Use **Apply** to save changes before switching pages.
+
+## Fans and drives
+
+In **Gauges → Edit**, choose **Fan speed** or **Drive temperature** and select a **Device**. Automatic prefers a CPU fan or the first available reading. Fastest fan and Hottest drive follow the highest available reading. Multiple drivers can describe the same physical fan. A stopped fan can report zero RPM.
+
+Choose **Refresh hardware** to rescan. A missing pin stays assigned until you choose another device. Click a gauge to inspect the current source, raw reading and units. The hardware maximum, when reported, scales a fan unless overridden. It is not a speed limit. Hottest drive compares primary drive temperatures exposed by KDE, including NVMe composite readings. Individual component temperatures remain accessible through Browse sensors.
+
+Existing Dell fan and SSD slots retain their original KDE IDs. Newly pinned NVMe devices use a local fingerprint of the model and serial or WWID when readable. Other pins follow KDE IDs, which can change or be reused after hardware changes. For enriched labels, persistent NVMe identification and fallback fan ranges, the widget optionally runs a fixed read-only Python 3 probe of Linux sysfs. Raw serials stay inside the probe. Presets can contain fingerprints or device IDs. No data is sent online. Hardware and driver coverage varies.
 
 ## Inspect a reading
 

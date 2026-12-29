@@ -16,14 +16,26 @@ C.Dialog {
     standardButtons: C.Dialog.Cancel
     onOpened: { query.clear(); query.forceActiveFocus() }
     contentItem: ColumnLayout {
-        K.SearchField {
-            id: query
-            objectName: "query"
+        RowLayout {
             Layout.fillWidth: true
-            Layout.maximumWidth: 260
-            placeholderText: qsTr("Search by device, unit or ID")
-            Keys.onDownPressed: results.forceActiveFocus()
-            onAccepted: results.choose()
+            K.SearchField {
+                id: query
+                objectName: "query"
+                Layout.fillWidth: true
+                Layout.maximumWidth: 260
+                placeholderText: qsTr("Search by device, unit or ID")
+                Keys.onDownPressed: results.forceActiveFocus()
+                onAccepted: results.choose()
+            }
+            C.Button {
+                icon.name: "view-refresh-symbolic"
+                text: qsTr("Refresh hardware")
+                onClicked: {
+                    catalog.active=false
+                    catalog.active=Qt.binding(()=>picker.visible)
+                    query.forceActiveFocus()
+                }
+            }
         }
         Loader { id: catalog; active: picker.visible; sourceComponent: Catalog {} }
         C.Label {

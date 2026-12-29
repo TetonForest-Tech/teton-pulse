@@ -18,6 +18,10 @@ PlasmoidItem {
     readonly property bool desktop: !horizontal && !vertical
     readonly property var visibleRows: M.visibleRows(Math.max(1,Math.min(6,cfg.gaugeCount)),cfg.hiddenMask)
     readonly property bool monitor: cfg.alerts && visibleRows.some(i=>specs[i][0]===2)
+    Hardware {
+        id: inventory
+        active: root.visibleRows.some(i=>[18,19].includes(M.family(root.specs[i][0])))
+    }
     property var alertState: ({})
     onMonitorChanged: alertState=({})
     Connections {
@@ -75,6 +79,7 @@ PlasmoidItem {
             anchors.fill: parent
             visible: root.desktop
             active: root.desktop
+            hardware: inventory
             specs: root.specs
             fontChoice: root.cfg.gaugeFont
             limits: root.cfg.limits
@@ -98,6 +103,7 @@ PlasmoidItem {
                     readonly property int slot: root.visibleRows[index] ?? 0
                     Gauge {
                         id: reading
+                        hardware: inventory
                         fontChoice: root.cfg.gaugeFont
                         upper: Number(root.cfg.limits.split(",")[parent.slot]) || 0
                         spec: root.specs[parent.slot]

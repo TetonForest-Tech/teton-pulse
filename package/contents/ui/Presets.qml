@@ -103,6 +103,9 @@ ConfigPage {
             }
             DesktopView {
                 id: sample
+                hardware: Hardware {
+                    active: sample.active && sample.shown.some(i=>[18,19].includes(M.family(sample.specs[i][0])))
+                }
                 visible: !!page.incoming
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight

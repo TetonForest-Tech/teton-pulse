@@ -3,7 +3,7 @@ var names = [qsTr("CPU use"), qsTr("Memory used"), qsTr("Hottest CPU"), qsTr("Me
 var ids = ["cpu/all/usage","memory/physical/used","cpu/all/maximumTemperature","memory/physical/usedPercent","memory/swap/used","cpu/all/averageFrequency","network/all/download","network/all/upload","memory/physical/free","lmsensors/dell_smm-virtual-0/fan1","lmsensors/nvme-pci-0100/temp1","","gpu/all/usage","","disk/all/read","disk/all/write","","","",""]
 var styles = [qsTr("Progress ring"), qsTr("Filled bar"), qsTr("Segmented ring"), qsTr("Digital"), qsTr("Half dial"), qsTr("History")]
 var colors = ["#389bd5","#418ec2","#31cd8a","#b184f6","#eca54b","#29bcb5","#ee6c87"]
-var defaults = [[0,0,0,""],[1,1,1,""],[2,2,2,""],[9,3,3,""],[6,5,4,""],[7,5,5,""]]
+var defaults = [[0,0,0,""],[1,1,1,""],[2,2,2,""],[18,3,3,""],[6,5,4,""],[7,5,5,""]]
 function slots(s) {
     let parsed = []
     try { parsed = JSON.parse(s) } catch(e) {}
@@ -58,7 +58,7 @@ var shortNames = [qsTr("CPU"), qsTr("RAM"), qsTr("Temp"), qsTr("RAM %"), qsTr("S
 
 function within(n,a,b) { return Number.isInteger(n) && n>=a && n<=b }
 function validSpec(s) {
-    return Array.isArray(s) && s.length===4 && within(s[0],0,names.length-1)
+    return Array.isArray(s) && (s.length===4 || (s.length===5 && [18,19].includes(s[0]) && validDevice(s[4]))) && within(s[0],0,names.length-1)
         && within(s[1],0,styles.length-1) && within(s[2],0,colors.length-1)
         && typeof s[3]==="string" && s[3].length<=512 && !/[\x00-\x1f]/.test(s[3])
 }
@@ -98,15 +98,75 @@ function parsePreset(raw) {
         return p
     } catch(e) { return null }
 }
-function automatic(kind) { return [13,16,17,18,19].includes(kind) }
+function automatic(kind) { return [13,16,17].includes(kind) }
 function discover(kind,items) {
+    if(kind===18 || kind===19) {
+        const group=devices(items,{}).filter(d=>d.kind===kind)
+        return (group.find(d=>kind===18 && /cpu.*fan/i.test(d.label)) || group[0])?.id || ""
+    }
     const pattern=({13:/^gpu\/[^/]+\/temperature$/,16:/^power\/[^/]+\/chargePercentage$/,
-        17:/^power\/[^/]+\/chargeRate$/,18:/\/fan\d+$/,19:/\/(nvme|drivetemp|hddtemp)[^/]*\/temp1$/i})[kind]
+        17:/^power\/[^/]+\/chargeRate$/})[kind]
     if(!pattern) return ""
     const matches=items.filter(x=>pattern.test(x.id))
-    const preferred=matches.find(x=>/battery|BAT\d/i.test(x.name) || /cpu fan/i.test(x.name))
+    const preferred=matches.find(x=>/battery|BAT\d/i.test(x.name))
     return (preferred || matches[0])?.id || ""
 }
 function fraction(value,limit) {
     return Number.isFinite(value) && limit>0 ? Math.max(0,Math.min(1,value/limit)) : 0
+}
+
+// Preserve the original 9/10 slots verbatim. Only new choices use the
+// optional fifth field, so stale custom KDE IDs never become device pins.
+function family(k) { return k===9 ? 18 : k===10 ? 19 : k }
+var sensorKinds=names.map((_,i)=>i).filter(i=>family(i)===i)
+function selector(spec) {
+    return [9,10].includes(spec[0]) ? "id:"+ids[spec[0]] : spec[4] || ""
+}
+function validDevice(s) {
+    return typeof s==="string" && /^(max|disk:[0-9a-f]{32}|id:[^\x00-\x1f]{1,512})$/.test(s)
+}
+function deviceKind(id) {
+    if(/^(lmsensors|gpu)\/[^/]+\/fan(\d+|Speed|SpeedRPM|Rpm)$/i.test(id)) return 18
+    if(/^lmsensors\/(nvme|drivetemp|hddtemp|sata|smart)[^/]*\/temp1$/i.test(id) ||
+       /^disk\/(?!all\/)[^/]+\/temperature$/i.test(id)) return 19
+    return 0
+}
+function devices(items,metadata) {
+    const list=[]
+    for(const x of items) {
+        const kind=deviceKind(x.id)
+        if(!kind) continue
+        const parts=x.id.split("/")
+        const driver=parts[1]
+        const info=metadata[driver] || {}
+        let label=(x.name || "").split(" · ").pop().replace(/\s*\([^)]*\)$/,"")
+        if(kind===18) {
+            if(!label || /^fan\d+$/i.test(label)) label=parts[2].replace(/fan(\d+)/i,"Fan $1")
+            label+=" · "+driver.replace(/-virtual-0$/,"").replace(/_/g," ").toUpperCase()
+        } else {
+            label=info.label || driver.replace(/^nvme-pci-/i,"NVMe · PCI ").replace(/^drivetemp-/i,"Drive · ")
+        }
+        list.push({kind,id:x.id,label,token:info.token || "id:"+x.id,
+                   maximum:Number(info[parts[2]]) || 0,driver})
+    }
+    return list.map(d=>Object.assign({},d,{
+        token:list.some(y=>y!==d && y.token===d.token) ? "id:"+d.id : d.token,
+        label:list.some(y=>y!==d && y.label===d.label) ? d.label+" · "+d.id.split("/").slice(1).join("/") : d.label
+    }))
+}
+function matchesDevice(d,token) { return d.token===token || "id:"+d.id===token }
+function choose(kind,token,list) {
+    const group=list.filter(x=>x.kind===kind)
+    if(token && token!=="max") return group.find(x=>matchesDevice(x,token)) || null
+    const live=group.filter(x=>Number.isFinite(x.value) && (kind===18 ? x.value>=0 : x.value>0))
+    if(token==="max") return live.reduce((best,d)=>!best || d.value>best.value ? d : best,null)
+    return live.find(d=>kind===18 && /cpu.*fan|fan.*cpu/i.test(d.label)) || live[0] || null
+}
+function choices(kind,token,list) {
+    const out=[{label:qsTr("Automatic"),token:""},
+               {label:kind===18 ? qsTr("Fastest fan") : qsTr("Hottest drive"),token:"max"}]
+    for(const d of list.filter(x=>x.kind===kind))
+        out.push({label:d.label,token:matchesDevice(d,token) ? token : d.token})
+    if(!out.some(d=>d.token===token)) out.push({label:qsTr("Saved device unavailable"),token})
+    return out
 }

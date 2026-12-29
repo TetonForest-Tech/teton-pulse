@@ -1,5 +1,11 @@
 # Teton Pulse change history
 
+## 0.9.2 · Local testing
+
+- Added device selection, automatic discovery, fastest fan and hottest drive, missing-device guidance and hardware refresh.
+- Added NVMe labels and persistent pins where supported, fan range discovery and exact source and raw units in gauge details.
+- Kept older sensor assignments, colors, sizes, font choices and CPU alerts intact.
+
 ## 0.9.1 · Local testing
 
 - Restored larger gauge numbers on compact panels. Temperature and percentage units appear inline while GiB and RPM stay underneath.

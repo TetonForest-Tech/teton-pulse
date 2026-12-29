@@ -43,3 +43,35 @@ assert.equal(m.fraction(10,0),0)
 for(const invalid of ['broken','[[99,1,2,""]]','[[0,6,2,""]]','[[0,1,9,""]]']) assert(!m.validSlots(invalid,1))
 assert.equal(m.discover(18,[{id:'lmsensors/asus/fan1',name:'CPU Fan'}]),'lmsensors/asus/fan1')
 assert.equal(m.discover(19,[{id:'lmsensors/nvme-pci-0200/temp1'},{id:'lmsensors/nvme-pci-0300/temp1'}]),'lmsensors/nvme-pci-0200/temp1')
+const token='disk:'+'a'.repeat(32)
+const channels=[
+    {id:'lmsensors/board/fan1',name:'Chassis fan (RPM)'},
+    {id:'lmsensors/asus/fan2',name:'CPU fan (RPM)'},
+    {id:'gpu/gpu0/fanSpeed',name:'GPU fan (RPM)'},
+    {id:'lmsensors/nvme-pci-0100/temp1',name:'Composite'},
+    {id:'lmsensors/nvme-pci-0200/temp1',name:'Composite'},
+    {id:'lmsensors/nvme-pci-0100/temp2',name:'Controller'},
+    {id:'lmsensors/drivetemp-scsi-0-0/temp1',name:'SATA'}
+]
+const meta={'nvme-pci-0100':{label:'SSD',token},'nvme-pci-0200':{label:'SSD'},asus:{fan2:5300}}
+const readings=m.devices(channels,meta).map((d,i)=>({...d,value:[4000,0,3200,42,58,35][i]}))
+assert.equal(readings.length,6)
+assert.notEqual(readings[3].label,readings[4].label)
+assert.equal(m.choose(18,'',readings).maximum,5300)
+assert.equal(m.choose(18,'',readings).value,0)
+assert.equal(m.choose(18,'max',readings).value,4000)
+assert.equal(m.choose(19,'max',readings).value,58)
+assert.equal(m.choose(19,token,readings).value,42)
+readings[4].value=NaN
+assert.equal(m.choose(19,'max',readings).value,42)
+assert.equal(m.choose(19,token,readings.filter(d=>d.token!==token)),null)
+assert.equal(m.choose(19,'max',[]),null)
+assert.equal(m.choose(18,'max',[]),null)
+assert.equal(m.choose(19,token,m.devices(channels,{'nvme-pci-0200':{token}})).id,channels[4].id)
+assert.equal(m.devices(channels,{'nvme-pci-0200':{token},'nvme-pci-0100':{token}}).some(d=>d.token===token),false)
+assert(m.validSpec([19,2,1,'',token]))
+assert(!m.validSpec([19,2,1,'','bad']))
+assert.equal(m.selector([9,1,0,'']),'id:lmsensors/dell_smm-virtual-0/fan1')
+assert.equal(m.selector([10,1,0,'']),'id:lmsensors/nvme-pci-0100/temp1')
+assert.equal(m.selector([18,3,2,'previous/custom']),'')
+assert.equal(m.defaults[3][0],18)

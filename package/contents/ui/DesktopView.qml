@@ -14,6 +14,7 @@ Item {
     required property int gap
     required property int hot
     required property bool fahrenheit
+    property var hardware: null
     property int fontChoice: 0
     property string limits: "0,0,0,0,0,0"
     property bool previewMode: false
@@ -75,6 +76,7 @@ Item {
             // Reuse the same reader in all three arrangements.
             PreviewDial {
                 id: reading
+                hardware: view.hardware
                 interactive: !view.previewMode
                 upper: Number(view.limits.split(",")[cell.slot]) || 0
                 visible: !view.listing

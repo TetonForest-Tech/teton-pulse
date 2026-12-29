@@ -18,17 +18,34 @@ Item {
     property bool interactive: !preview
     readonly property int mode: spec[1]
     Loader { id: catalog; active: M.automatic(g.kind); sourceComponent: Catalog {} }
-    readonly property string key: M.automatic(kind) ? M.discover(kind,catalog.item?.items || []) : M.ids[kind] || spec[3]
-    readonly property string title: kind===11 ? sensor.name || key || M.names[kind] : M.names[kind]
-    readonly property bool temp: [2,10,13,19].includes(kind) || sensor.unit===F.Units.UnitCelsius
-    readonly property real val: sensor.status!==Sensors.Sensor.Status.Ready || sensor.value==null || sensor.value==="" || !key ? NaN : Number(sensor.value)
+    property var hardware: null
+    readonly property bool deviceGauge: [18,19].includes(M.family(kind))
+    readonly property bool managed: [18,19].includes(kind)
+    readonly property string token: M.selector(spec)
+    readonly property var device: deviceGauge ? M.choose(M.family(kind),token,hardware?.readings || []) : null
+    readonly property string key: managed ? device?.id || "" :
+        M.automatic(kind) ? M.discover(kind,catalog.item?.items || []) : M.ids[kind] || spec[3]
+    readonly property string sourceName: device?.label || sensor.name || title
+    readonly property string sourceId: key || (token.startsWith("id:") ? token.slice(3) : "")
+    readonly property real reportedMaximum: managed ? device?.maximum || 0 : sensor.maximum>0 ? sensor.maximum : device?.maximum || 0
+    readonly property string rawUnit: fan ? "RPM" : temp ? "°C" : percent ? "%" :
+        memoryAmount || sensor.unit===F.Units.UnitByte ? "B" :
+        sensor.unit===F.Units.UnitByteRate ? "B/s" : sensor.unit===F.Units.UnitMegaHertz ? "MHz" :
+        sensor.unit===F.Units.UnitHertz ? "Hz" : sensor.unit===F.Units.UnitWatt ? "W" :
+        F.Formatter.formatValueShowNull(1,sensor.unit,F.Units.MetricPrefixUnity).replace(/^[0-9.,\s\u200b]+/,"")
+    readonly property string rawReading: valid ? String(val)+" "+rawUnit : "—"
+    readonly property string title: kind===11 ? sensor.name || key || M.names[kind] :
+        managed && token==="max" ? (kind===18 ? qsTr("Fastest fan") : qsTr("Hottest drive")) :
+        managed && token && device ? device.label : M.names[kind]
+    readonly property bool temp: [2,10,13,19].includes(kind) || (kind===11 && sensor.unit===F.Units.UnitCelsius)
+    readonly property real val: managed ? device?.value ?? NaN : sensor.status!==Sensors.Sensor.Status.Ready || sensor.value==null || sensor.value==="" || !key ? NaN : Number(sensor.value)
     readonly property bool valid: isFinite(val) && (!temp || val>0)
     readonly property bool warning: valid && temp && val>=hot
     readonly property color tint: !valid ? Kirigami.Theme.disabledTextColor : temp ? M.heat(val,hot) : M.colors[spec[2]]
-    readonly property bool percent: [0,3,12,16].includes(kind) || sensor.unit===F.Units.UnitPercent
-    readonly property real limit: temp ? hot : upper>0 ? upper : percent ? 100 : sensor.maximum>0 ? sensor.maximum : 0
+    readonly property bool percent: [0,3,12,16].includes(kind) || (kind===11 && sensor.unit===F.Units.UnitPercent)
+    readonly property real limit: temp ? hot : upper>0 ? upper : percent ? 100 : reportedMaximum
     readonly property real ratio: M.fraction(val,limit)
-    readonly property bool fan: [9,18].includes(kind) || sensor.unit===F.Units.UnitRpm || /\/fan[0-9]+$/.test(key)
+    readonly property bool fan: [9,18].includes(kind) || (kind===11 && sensor.unit===F.Units.UnitRpm) || /\/fan[0-9]+$/.test(key)
     readonly property bool memoryAmount: [1,4,8].includes(kind)
     function format(v) {
         const loc=Qt.locale().name==="C" ? Qt.locale("en_US") : Qt.locale()
@@ -43,7 +60,7 @@ Item {
     readonly property string description: title+" · "+(valid ? label : qsTr("Sensor unavailable"))+(warning ? " · "+qsTr("Hot") : "")
     width: slotWidth || side
     height: side
-    Sensors.Sensor { id: sensor; sensorId: g.key }
+    Sensors.Sensor { id: sensor; sensorId: g.managed ? "" : g.key }
     property var history: []
     readonly property var samples: history.map(x=>x.v)
     function sample(now) {
@@ -55,7 +72,9 @@ Item {
         repeat: true
         onTriggered: g.sample(Date.now())
     }
-    onKeyChanged: history=[]
+    // A maximum series follows the fastest/hottest reading even as the winner changes.
+    readonly property string seriesKey: managed && token==="max" ? kind+":max" : key
+    onSeriesKeyChanged: history=[]
     onInteractiveChanged: if(!interactive) history=[]
     Accessible.name: description
     Accessible.role: interactive ? Accessible.Button : Accessible.StaticText
@@ -218,5 +237,5 @@ Item {
     }
     HoverHandler { id: hover }
     QQC.ToolTip.visible: (hover.hovered || activeFocus) && !details.active
-    QQC.ToolTip.text: description
+    QQC.ToolTip.text: description+(device ? "\n"+device.label : "")
 }
