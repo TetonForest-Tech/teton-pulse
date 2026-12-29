@@ -1,11 +1,8 @@
 # Teton Pulse change history
 
-## Unreleased
-
-- Organized Help into numbered setup steps and short sections for layouts, alerts and troubleshooting.
-
 ## 1.0.0
 
+- Organized Help into numbered setup steps and short sections for layouts, alerts and troubleshooting.
 - First stable release for KDE Plasma 6. Upgrading from 0.10.0 keeps the existing widget ID and per-widget settings.
 - Centered the CPU and GPU usage and temperature readings and applied the selected color to each reading.
 - Kept keyboard focus and selection in the sensor picker when opening or closing a group and when adding or removing a favorite.
