@@ -16,6 +16,10 @@ Choose one to six readings, give each a color and display style, and drag them i
 
 ## Screenshots
 
+| Panel | Desktop |
+| --- | --- |
+| ![Teton Pulse gauges on a Plasma panel](web/teton-pulse-assets/panel_preview.png) | ![Teton Pulse on the Plasma desktop](web/teton-pulse-assets/desktop_preview.png) |
+
 | Gauges settings | Expanded gauge settings |
 | --- | --- |
 | ![Teton Pulse gauges settings window](web/teton-pulse-assets/teton-pulse-gauges.png) | ![Teton Pulse expanded gauge settings window](web/teton-pulse-assets/teton-pulse-settings-expanded.png) |
