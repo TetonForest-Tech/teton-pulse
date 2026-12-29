@@ -1,5 +1,9 @@
 # Teton Pulse change history
 
+## Unreleased
+
+- Organized Help into numbered setup steps and short sections for layouts, alerts and troubleshooting.
+
 ## 1.0.0
 
 - First stable release for KDE Plasma 6. Upgrading from 0.10.0 keeps the existing widget ID and per-widget settings.
