@@ -34,6 +34,8 @@ You need KDE Plasma 6 with Qt 6.8 or later, KDE System Monitor sensors and Plasm
 
 ### Install from the KDE Store
 
+View [Teton Pulse in the KDE Store](https://www.opendesktop.org/p/2385719/).
+
 Right-click the desktop and choose **Add Widgets → Get New Widgets → Download New Plasma Widgets**. Search for **Teton Pulse** and install it. Then find it in Add Widgets and place it on your panel or desktop.
 
 ### Install from a local file

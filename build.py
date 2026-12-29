@@ -9,6 +9,7 @@ root = Path(__file__).resolve().parent
 output = root / "dist"
 package = root / "package"
 site = root / "web"
+store_url = "https://www.opendesktop.org/p/2385719/"
 info = json.loads((package / "metadata.json").read_text())["KPlugin"]
 
 def files(base):
@@ -38,7 +39,7 @@ def stage(dist):
         def handle_starttag(self,tag,attrs):
             for key,value in attrs:
                 if key not in ("href","src") or value.startswith("#"): continue
-                if value!=info["Website"] and not (dist / value).is_file():
+                if value not in (info["Website"], store_url) and not (dist / value).is_file():
                     raise ValueError(value)
     page = dist / "teton-pulse.html"
     html = page.read_text().replace("{{VERSION}}",info["Version"])
