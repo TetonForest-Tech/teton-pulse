@@ -105,6 +105,29 @@ Rectangle {
             shot(g.popup.contentItem.parent,"traffic")
             g.popup.close()
         }
+        function test_cpuCombo(){
+            strip.visible=true
+            const g=rates.itemAt(0)
+            const original=g.spec
+            try {
+                g.spec=[0,1,0,""]
+                wait(50)
+                g.spec=[22,1,0,""]
+                tryVerify(()=>g.valid && g.otherValid,5000)
+                const use=findChild(g,"pairValue0")
+                const temp=findChild(g,"pairValue1")
+                tryVerify(()=>use.visible && temp.visible && use.contentWidth>0 && temp.contentWidth>0)
+                verify(/^[0-9].*%$/.test(use.text))
+                verify(/[0-9]°F$/.test(temp.text))
+                for(const value of [use,temp]){
+                    verify(value.width>=g.width-1)
+                    verify(value.contentWidth<=value.width)
+                    compare(value.horizontalAlignment,Text.AlignHCenter)
+                }
+            } finally {
+                g.spec=original
+            }
+        }
         function test_formatting(){
             const loc=Qt.locale()
             compare(M.scaled(1500000,false,1),(1.5).toLocaleString(loc,"f",1)+" MB/s")

@@ -22,7 +22,8 @@ Item {
     readonly property bool customRate: network && (paired || spec.length===5)
     readonly property int mode: paired ? 3 : spec[1]
     property bool horizontalPanel: false
-    readonly property var marks: ({20:["↑","↓"],21:["R","W"],22:["%","T"],23:["U","Σ"],24:["%","◷"],25:["%","T"]})[kind] || ["",""]
+    readonly property bool usageTemperature: kind===22 || kind===25
+    readonly property var marks: ({20:["↑","↓"],21:["R","W"],23:["U","Σ"],24:["%","◷"]})[kind] || ["",""]
     readonly property var pairNames: ({20:[M.names[7],M.names[6]],21:[M.names[14],M.names[15]],22:[M.names[0],M.names[2]],23:[M.names[1],qsTr("Total memory")],24:[M.names[16],M.names[27]],25:[M.names[12],M.names[13]]})[kind] || ["",""]
     readonly property color secondTint: M.colors[options.second]
     readonly property string prefix: "network/"+options.iface+"/"
@@ -91,7 +92,7 @@ Item {
         if(fan) return Math.round(v).toLocaleString(loc,"f",0)+" RPM"
         return F.Formatter.formatValueShowNull(v,sensor.unit)
     }
-    readonly property string label: paired ? marks[0]+" "+firstText+"  "+marks[1]+" "+otherText : firstText
+    readonly property string label: usageTemperature ? firstText+" / "+otherText : paired ? marks[0]+" "+firstText+"  "+marks[1]+" "+otherText : firstText
     readonly property string description: paired ? pairNames[0]+" "+firstText+" · "+pairNames[1]+" "+otherText+(warning ? qsTr(" · Hot") : "") : title+" · "+(valid ? label : qsTr("Sensor unavailable"))+(warning ? " · "+qsTr("Hot") : "")
     width: slotWidth || (paired && horizontalPanel ? Math.max(side,Math.round([90,190,166][options.layout]*scaleFactor)) : side)
     Loader {
