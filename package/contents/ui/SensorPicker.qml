@@ -21,6 +21,8 @@ C.Dialog {
             K.SearchField {
                 id: query
                 objectName: "query"
+                // Filtering must never commit the highlighted sensor after a typing pause.
+                autoAccept: false
                 Layout.fillWidth: true
                 Layout.maximumWidth: 260
                 placeholderText: qsTr("Search by device, unit or ID")

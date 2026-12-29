@@ -4,7 +4,7 @@
 
 <p align="center">A customizable system monitor for your KDE Plasma 6 panel and desktop.</p>
 
-<p align="center"><b>0.9.2 · Testing build</b> &nbsp; · &nbsp; Linux &nbsp; · &nbsp; <a href="LICENSE">GPL-3.0-or-later</a></p>
+<p align="center"><b>0.9.3 · Testing build</b> &nbsp; · &nbsp; Linux &nbsp; · &nbsp; <a href="LICENSE">GPL-3.0-or-later</a></p>
 
 <p align="center"><img src="web/teton-pulse-assets/row.png" width="590" alt="CPU load, memory use, hottest CPU and fan speed displayed in a row"></p>
 

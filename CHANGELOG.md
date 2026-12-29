@@ -1,5 +1,9 @@
 # Teton Pulse change history
 
+## 0.9.3 · Local testing
+
+- Kept the sensor picker open while typing or pausing. Select a result explicitly by clicking it or pressing Enter.
+
 ## 0.9.2 · Local testing
 
 - Added device selection, automatic discovery, fastest fan and hottest drive, missing-device guidance and hardware refresh.
