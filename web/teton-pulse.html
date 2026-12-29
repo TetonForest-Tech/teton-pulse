@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 36px;color:var(--muted);f
 <p class="eyebrow">KDE Plasma 6 · Linux</p>
 <h1 id="name">Teton Pulse</h1>
 <p class="lead">See CPU load, memory use, temperatures and fan speed at a glance. Choose up to six gauges for your panel or desktop.</p>
-<div class="actions"><a class="btn" href="Teton-Pulse.plasmoid" download>Download widget <span aria-hidden="true">↓</span></a><a href="#install">How to install</a></div>
+<div class="actions"><a class="btn" href="#install">Install from KDE Store <span aria-hidden="true">↓</span></a><a href="Teton-Pulse.plasmoid" download>Download local file</a></div>
 <p class="meta">Version {{VERSION}} · Free and open source</p>
 </div>
 <figure>
@@ -101,13 +101,16 @@ footer{border-top:1px solid var(--line);padding:26px 0 36px;color:var(--muted);f
 </section>
 <section class="install" id="install">
 <div><p class="eyebrow">Getting started</p><h2>Install on Plasma 6</h2></div>
-<div><ol>
-<li>Download <strong>Teton-Pulse.plasmoid</strong> and leave the file intact.</li>
-<li>Right-click the desktop and choose <strong>Add Widgets</strong>. Under <strong>Get New Widgets</strong>, select <strong>Install Widget From Local File</strong> and open the download.</li>
-<li>Find <strong>Teton Pulse</strong> and drag it onto your panel or desktop. Right-click the widget to configure it or read the offline guide.</li>
+<div><h3>Install from the KDE Store</h3><ol>
+<li>Right-click the desktop and choose <strong>Add Widgets</strong>.</li>
+<li>Choose <strong>Get New Widgets → Download New Plasma Widgets</strong>, search for <strong>Teton Pulse</strong>, and install it.</li>
+<li>Find <strong>Teton Pulse</strong> in Add Widgets and drag it onto your panel or desktop. Right-click the widget to configure it or read the offline guide.</li>
 </ol>
+<details><summary>Install from a local file</summary>
+<p><a href="Teton-Pulse.plasmoid" download>Download Teton-Pulse.plasmoid</a>. In <strong>Add Widgets → Get New Widgets</strong>, choose <strong>Install Widget From Local File</strong> and select the download.</p>
+</details>
 <h3>Already installed?</h3>
-<p>Keep your widgets in place. From the download folder, run <code>kpackagetool6 -t Plasma/Applet -u ./Teton-Pulse.plasmoid</code>. Log out and back in if Plasma still shows the previous version.</p>
+<p>Check Discover or Get New Widgets for updates to a store installation. For a local installation, download the newer file and run <code>kpackagetool6 -t Plasma/Applet -u ./Teton-Pulse.plasmoid</code>. Log out and back in if Plasma still shows the previous version.</p>
 <details><summary>Requirements and terminal installation</summary>
 <p>Use KDE Plasma 6 with Qt 6.8 or later, KDE System Monitor sensors and Plasma 5 Support for Plasma 6. Alerts use <code>notify-send</code>. A dash means a reading is unavailable.</p>
 <p>From the download directory, run <code>kpackagetool6 -t Plasma/Applet -i ./Teton-Pulse.plasmoid</code>.</p>

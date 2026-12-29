@@ -32,7 +32,13 @@ Choose one to six readings, give each a color and display style, and drag them i
 
 You need KDE Plasma 6 with Qt 6.8 or later, KDE System Monitor sensors and Plasma 5 Support for Plasma 6. Notifications use `/usr/bin/notify-send`. Available sensors depend on your hardware and drivers.
 
-If you have the packaged widget, open **Add Widgets → Get New Widgets → Install Widget From Local File** and select `Teton-Pulse.plasmoid`. Otherwise, from the source directory, run
+### Install from the KDE Store
+
+Right-click the desktop and choose **Add Widgets → Get New Widgets → Download New Plasma Widgets**. Search for **Teton Pulse** and install it. Then find it in Add Widgets and place it on your panel or desktop.
+
+### Install from a local file
+
+Download `Teton-Pulse.plasmoid` from the [GitHub release](https://github.com/TetonForest-Tech/teton-pulse/releases/tag/v1.0.0). Open **Add Widgets → Get New Widgets → Install Widget From Local File** and select it. To install from the source directory, run
 
 ```sh
 kpackagetool6 -t Plasma/Applet -i ./package
@@ -77,7 +83,7 @@ Click a gauge or focus it and press Enter to see its last minute of samples and 
 
 ## Updates and removal
 
-Upgrade from the source directory with `kpackagetool6 -t Plasma/Applet -u ./package`. If Plasma still shows the old version, log out and back in. The original identifier is retained to preserve existing settings. To uninstall, remove the widget from your panel or desktop and run `kpackagetool6 -t Plasma/Applet -r tech.tetonforest.onyx`.
+For a store installation, check Discover or **Get New Widgets** for updates. For a local installation, download the newer package and run `kpackagetool6 -t Plasma/Applet -u ./Teton-Pulse.plasmoid`. From the source directory, use `kpackagetool6 -t Plasma/Applet -u ./package`. If Plasma still shows the old version, log out and back in. The original identifier is retained to preserve existing settings. To uninstall, remove the widget from your panel or desktop and run `kpackagetool6 -t Plasma/Applet -r tech.tetonforest.onyx`.
 
 ## Test and package
 
