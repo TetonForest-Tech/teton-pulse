@@ -17,7 +17,7 @@ ConfigPage {
         {
             name: qsTr("Set up your gauges"),
             icon: Qt.resolvedUrl("../icons/tft_gauge.png").toString(),
-            body: qsTr("Open <b>Gauges</b> and choose <b>Edit</b> beside a reading. Pick a sensor, style and color. Use <b>Add gauge</b> for up to six readings, then choose <b>Apply</b> to save. Click a live gauge or press Enter to see the last minute of readings. The chart scales from the lowest to the highest sample.")
+            body: qsTr("Open <b>Gauges</b> and choose <b>Edit</b> beside a reading. Open the sensor button to search groups. Use the star or press F on a result to save a favorite. Choose <b>Network → Upload / Download</b> for both directions in one slot. Set the interface, colors, decimals and units. Click the gauge to see totals since it started tracking that interface. Totals reset when the gauge reloads. Narrow layouts stack the readings. Use <b>Add gauge</b> for up to six readings, then choose <b>Apply</b> to save. Click a live gauge or press Enter to see the last minute of readings. The chart scales from the lowest to the highest sample.")
         },
         {
             name: qsTr("Move or hide a gauge"),
@@ -32,7 +32,7 @@ ConfigPage {
         {
             name: qsTr("CPU temperature and alerts"),
             icon: "notifications-symbolic",
-            body: qsTr("Choose °F or °C in <b>Layout</b>. Show <b>Hottest CPU</b> and enable notifications in <b>Alerts</b>. Your current threshold is <b>%1</b>. Teton Pulse notifies you after 6 seconds at or above that temperature, or immediately at %2. Alerts reset at %3 or below. The threshold also controls gauge colors. Use <b>Send test notification</b> to check delivery. Enable alerts on one copy to avoid duplicate notifications.").arg(degrees(cfg_hot)).arg(degrees(cfg_hot+5)).arg(degrees(cfg_hot-5))
+            body: qsTr("Choose °F or °C in <b>Layout</b>. Show <b>Hottest CPU</b> or <b>CPU use / Temperature</b> and enable notifications in <b>Alerts</b>. Your current threshold is <b>%1</b>. Teton Pulse notifies you after 6 seconds at or above that temperature, or immediately at %2. Alerts reset at %3 or below. The threshold also controls gauge colors. Use <b>Send test notification</b> to check delivery. Enable alerts on one copy to avoid duplicate notifications.").arg(degrees(cfg_hot)).arg(degrees(cfg_hot+5)).arg(degrees(cfg_hot-5))
         },
         {
             name: qsTr("Missing readings or notifications"),

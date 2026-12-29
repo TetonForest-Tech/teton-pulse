@@ -15,6 +15,9 @@ Item {
     readonly property bool protectedRow: shown && editor.shown.length===1
     readonly property bool thermal: [2,10,13,19].includes(spec[0]) || (spec[0]===11 && /\/temp(erature|[0-9]+)$/.test(spec[3]))
     readonly property int family: M.family(spec[0])
+    readonly property bool paired: M.paired(family)
+    readonly property bool network: M.network(family)
+    readonly property var options: M.options(spec)
     readonly property bool isDevice: [18,19].includes(family)
     readonly property string pin: M.selector(spec)
     readonly property var selectedDevice: isDevice ? M.choose(family,pin,editor.hardware.readings) : null
@@ -133,17 +136,74 @@ Item {
                 Layout.leftMargin: K.Units.largeSpacing
             }
             Caption { text: qsTr("Sensor:") }
-            C.ComboBox {
-                Accessible.name: qsTr("Sensor")
+            C.Button {
+                objectName: "sensorType"
+                readonly property alias dialog: groupPicker
                 Layout.fillWidth: true
                 Layout.maximumWidth: 260
-                objectName: "sensorType"
-                model: M.sensorKinds.map(k=>M.names[k])
-                currentIndex: M.sensorKinds.indexOf(row.family)
-                onActivated: {
-                    const k=M.sensorKinds[currentIndex]
-                    if(k!==row.family) row.editor.setSensor(row.position,k,"",k===11 ? row.spec[3] : "")
+                icon.name: "view-list-tree-symbolic"
+                text: M.names[row.family]
+                Accessible.name: qsTr("Choose sensor: %1").arg(text)
+                onClicked: groupPicker.open()
+                GroupPicker {
+                    id: groupPicker
+                    editor: row.editor
+                    kind: row.family
+                    onSelected: k=>{
+                        if(k!==row.family) row.editor.setSensor(row.position,k,"",k===11 ? row.spec[3] : "")
+                    }
                 }
+            }
+            Loader {
+                active: row.network
+                visible: false
+                id: interfaces
+                sourceComponent: Catalog {}
+            }
+            Caption { text: qsTr("Interface:"); visible: row.network }
+            C.ComboBox {
+                objectName: "interfaceBox"
+                visible: row.network
+                Accessible.name: qsTr("Network interface")
+                Layout.fillWidth: true
+                Layout.maximumWidth: 260
+                textRole: "label"
+                model: M.interfaces(interfaces.item?.items || [],row.options.iface)
+                currentIndex: model.findIndex(d=>d.key===row.options.iface)
+                onActivated: i=>row.editor.option(row.position,"iface",model[i].key)
+            }
+            Caption { text: qsTr("Display:"); visible: pairStyle.visible }
+            C.ComboBox {
+                id: pairStyle
+                objectName: "pairStyle"
+                visible: row.paired && !row.editor.listMode
+                Accessible.name: qsTr("Display")
+                Layout.fillWidth: true
+                Layout.maximumWidth: 260
+                model: [row.network ? qsTr("Stacked arrows") : qsTr("Stacked"),qsTr("Side by side"),qsTr("Dual history")]
+                currentIndex: row.options.layout
+                onActivated: i=>row.editor.option(row.position,"layout",i)
+            }
+            Caption { text: qsTr("Units:"); visible: row.network }
+            C.ComboBox {
+                visible: row.network
+                objectName: "rateUnits"
+                Accessible.name: qsTr("Network units")
+                Layout.fillWidth: true
+                Layout.maximumWidth: 260
+                model: [qsTr("Bytes per second"),qsTr("Bits per second")]
+                currentIndex: row.options.bits ? 1 : 0
+                onActivated: i=>row.editor.option(row.position,"bits",i===1)
+            }
+            Caption { text: qsTr("Decimals:"); visible: digits.visible }
+            C.SpinBox {
+                id: digits
+                objectName: "precision"
+                visible: row.network || row.family===21
+                Accessible.name: qsTr("Decimal places")
+                from: 0; to: 3
+                value: row.options.precision
+                onValueModified: row.editor.option(row.position,"precision",value)
             }
             Caption { text: qsTr("Device:"); visible: row.isDevice }
             C.ComboBox {
@@ -214,9 +274,9 @@ Item {
                 text: row.spec[3]
                 onTextEdited: row.editor.update(row.position,3,text)
             }
-            Caption { text: qsTr("Style:"); visible: !row.editor.listMode }
+            Caption { text: qsTr("Style:"); visible: !row.editor.listMode && !row.paired }
             C.ComboBox {
-                visible: !row.editor.listMode
+                visible: !row.editor.listMode && !row.paired
                 objectName: "styleBox"
                 Accessible.name: qsTr("Style")
                 Layout.fillWidth: true
@@ -228,7 +288,7 @@ Item {
             Caption { text: qsTr("Maximum:"); visible: scale.visible }
             C.SpinBox {
                 id: scale
-                visible: !row.thermal && ![0,3,12,16].includes(row.spec[0]) && (row.editor.listMode || ![3,5].includes(row.spec[1]))
+                visible: !row.paired && !row.thermal && ![0,3,12,16,27].includes(row.spec[0]) && (row.editor.listMode || ![3,5].includes(row.spec[1]))
                 Layout.maximumWidth: 260
                 Layout.fillWidth: true
                 from: 0; to: 2147483647
@@ -241,8 +301,11 @@ Item {
                 C.ToolTip.text: qsTr("Use raw units such as RPM or bytes per second. Zero uses the hardware range. Without a range only the number appears.")
                 onValueModified: row.editor.cfg_limits=M.replaced(row.editor.cfg_limits,row.position,value)
             }
-            Caption { text: qsTr("Color:") }
-            RowLayout {
+            Caption { text: row.family===20 ? qsTr("Upload:") : row.paired ? qsTr("First color:") : qsTr("Color:") }
+            component Swatches: RowLayout {
+                property bool second: false
+                id: paletteRow
+                readonly property int selected: second ? row.options.second : row.spec[2]
                 spacing: 0
                 visible: !row.thermal
                 Repeater {
@@ -252,8 +315,8 @@ Item {
                         required property string modelData
                         Accessible.name: modelData
                         C.ToolTip.text: modelData
-                        objectName: "swatch"+index
-                        Accessible.checked: row.spec[2]===index
+                        objectName: (paletteRow.second ? "secondSwatch" : "swatch")+index
+                        Accessible.checked: paletteRow.selected===index
                         C.ToolTip.visible: hovered || visualFocus
                         Layout.preferredWidth: K.Units.gridUnit*1.7
                         Layout.preferredHeight: Layout.preferredWidth
@@ -264,14 +327,23 @@ Item {
                                 height: width
                                 radius: width/2
                                 color: M.colors[index]
-                                border.width: row.spec[2]===index ? 2 : 0
+                                border.width: paletteRow.selected===index ? 2 : 0
                                 border.color: K.Theme.textColor
                             }
                         }
-                        onClicked: row.editor.update(row.position,2,index)
+                        onClicked: {
+                            if(paletteRow.second) row.editor.option(row.position,"second",index)
+                            else {
+                                if(row.paired && !row.spec[4]) row.editor.option(row.position,"second",row.options.second)
+                                row.editor.update(row.position,2,index)
+                            }
+                        }
                     }
                 }
             }
+            Swatches {}
+            Caption { visible: row.paired; text: row.family===20 ? qsTr("Download:") : qsTr("Second color:") }
+            Swatches { visible: row.paired; second: true }
             C.Label { visible: row.thermal; text: qsTr("Automatic by temperature") }
             Caption { text: qsTr("Size:"); visible: !row.editor.desktop && !row.editor.vertical }
             C.CheckBox {

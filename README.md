@@ -4,7 +4,7 @@
 
 <p align="center">A customizable system monitor for your KDE Plasma 6 panel and desktop.</p>
 
-<p align="center"><b>0.9.3 · Testing build</b> &nbsp; · &nbsp; Linux &nbsp; · &nbsp; <a href="LICENSE">GPL-3.0-or-later</a></p>
+<p align="center"><b>0.10.0 · Testing build</b> &nbsp; · &nbsp; Linux &nbsp; · &nbsp; <a href="LICENSE">GPL-3.0-or-later</a></p>
 
 <p align="center"><img src="web/teton-pulse-assets/row.png" width="590" alt="CPU load, memory use, hottest CPU and fan speed displayed in a row"></p>
 
@@ -25,6 +25,14 @@ kpackagetool6 -t Plasma/Applet -i ./package
 ```
 
 Find **Teton Pulse** in Add Widgets and drag it to the desktop or panel. Right-click it to open the settings. Use **Apply** to save changes before switching pages.
+
+## Grouped sensors and paired readings
+
+Open **Gauges → Edit** and select the current sensor name. Expand a group or search across groups. Star a reading with the mouse or press F on a focused result. Favorites and the five most recent selections belong to this widget. **Browse sensors** still opens the raw KDE catalog.
+
+Choose **Network → Upload / Download**. The up arrow is outgoing traffic and the down arrow is incoming traffic. Choose all interfaces or a detected adapter, decimal bytes or bits per second, zero to three decimal places and independent colors. Display both rates stacked, side by side or beside a dual history graph. Narrow cells stack automatically. Click the gauge to see totals in bytes since this gauge began tracking the interface. Counts use KDE counter differences and restart when the gauge reloads or changes interfaces.
+
+Storage read/write, CPU use/temperature, memory used/total, battery charge/time and GPU use/temperature each use one slot. Network and disk graphs share a scale between channels. Different quantities scale independently. The CPU pair uses the same maximum temperature and notification rules as Hottest CPU. Time remaining requires the Plasma battery model and a discharge estimate. Missing readings show a dash.
 
 ## Fans and drives
 

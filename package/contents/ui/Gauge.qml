@@ -16,64 +16,104 @@ Item {
     readonly property int kind: spec[0]
     property int upper: 0
     property bool interactive: !preview
-    readonly property int mode: spec[1]
-    Loader { id: catalog; active: M.automatic(g.kind); sourceComponent: Catalog {} }
+    readonly property bool paired: M.paired(kind)
+    readonly property bool network: M.network(kind)
+    readonly property var options: M.options(spec)
+    readonly property bool customRate: network && (paired || spec.length===5)
+    readonly property int mode: paired ? 3 : spec[1]
+    property bool horizontalPanel: false
+    readonly property var marks: ({20:["↑","↓"],21:["R","W"],22:["%","T"],23:["U","Σ"],24:["%","◷"],25:["%","T"]})[kind] || ["",""]
+    readonly property var pairNames: ({20:[M.names[7],M.names[6]],21:[M.names[14],M.names[15]],22:[M.names[0],M.names[2]],23:[M.names[1],qsTr("Total memory")],24:[M.names[16],M.names[27]],25:[M.names[12],M.names[13]]})[kind] || ["",""]
+    readonly property color secondTint: M.colors[options.second]
+    readonly property string prefix: "network/"+options.iface+"/"
+    readonly property string gpuTemp: kind===25 ? M.discover(13,catalog.item?.items || []) : ""
+    readonly property string otherKey: ({20:prefix+"download",21:"disk/all/write",22:M.ids[2],23:"memory/physical/total",25:gpuTemp})[kind] || ""
+    Loader { id: battery; active: g.kind===24 || g.kind===27; source: active ? "BatteryTime.qml" : "" }
+    Loader {
+        id: totals
+        active: g.network && g.interactive
+        sourceComponent: TrafficTotals { iface: g.options.iface }
+    }
+    readonly property var session: totals.item
+    function valueOfSensor(s) {
+        return !s.sensorId || s.status!==Sensors.Sensor.Status.Ready || s.value==null || s.value==="" ? NaN : Number(s.value)
+    }
+    Sensors.Sensor { id: second; sensorId: g.otherKey }
+    readonly property real other: kind===24 ? battery.item?.estimate ?? NaN : valueOfSensor(second)
+    readonly property bool otherValid: isFinite(other) && ([22,25].includes(kind) ? other>0 : other>=0)
+    readonly property string otherText: !otherValid ? "—" :
+        kind===24 ? M.duration(other) : kind===23 ? format(other) :
+        [22,25].includes(kind) ? Math.round(fahrenheit ? other*1.8+32 : other)+(fahrenheit?"°F":"°C") :
+        M.scaled(other,kind===20 && options.bits,options.precision)
+    readonly property string firstText: valid ? format(val) : "—"
+    Loader { id: catalog; active: M.automatic(g.kind) || g.kind===25; sourceComponent: Catalog {} }
     property var hardware: null
     readonly property bool deviceGauge: [18,19].includes(M.family(kind))
     readonly property bool managed: [18,19].includes(kind)
     readonly property string token: M.selector(spec)
     readonly property var device: deviceGauge ? M.choose(M.family(kind),token,hardware?.readings || []) : null
-    readonly property string key: managed ? device?.id || "" :
+    readonly property string key: network ? prefix+(kind===6?"download":"upload") :
+        kind===25 ? (gpuTemp ? gpuTemp.replace(/temperature$/,"usage") : M.ids[12]) : managed ? device?.id || "" :
         M.automatic(kind) ? M.discover(kind,catalog.item?.items || []) : M.ids[kind] || spec[3]
-    readonly property string sourceName: device?.label || sensor.name || title
-    readonly property string sourceId: key || (token.startsWith("id:") ? token.slice(3) : "")
+    readonly property string sourceName: paired ? title : device?.label || sensor.name || title
+    readonly property string sourceId: kind===24 || kind===27 ? qsTr("Plasma battery service") :
+        paired ? [key,otherKey || qsTr("Unavailable")].join("\n") : key || (token.startsWith("id:") ? token.slice(3) : "")
     readonly property real reportedMaximum: managed ? device?.maximum || 0 : sensor.maximum>0 ? sensor.maximum : device?.maximum || 0
-    readonly property string rawUnit: fan ? "RPM" : temp ? "°C" : percent ? "%" :
+    readonly property string rawUnit: kind===27 ? "ms" : fan ? "RPM" : temp ? "°C" : percent ? "%" :
         memoryAmount || sensor.unit===F.Units.UnitByte ? "B" :
         sensor.unit===F.Units.UnitByteRate ? "B/s" : sensor.unit===F.Units.UnitMegaHertz ? "MHz" :
         sensor.unit===F.Units.UnitHertz ? "Hz" : sensor.unit===F.Units.UnitWatt ? "W" :
         F.Formatter.formatValueShowNull(1,sensor.unit,F.Units.MetricPrefixUnity).replace(/^[0-9.,\s\u200b]+/,"")
-    readonly property string rawReading: valid ? String(val)+" "+rawUnit : "—"
+    readonly property string rawReading: (valid ? String(val)+" "+rawUnit : "—")+
+        (paired ? " / "+(otherValid ? String(other)+" "+({20:"B/s",21:"B/s",22:"°C",23:"B",24:"ms",25:"°C"})[kind] : "—") : "")
     readonly property string title: kind===11 ? sensor.name || key || M.names[kind] :
         managed && token==="max" ? (kind===18 ? qsTr("Fastest fan") : qsTr("Hottest drive")) :
         managed && token && device ? device.label : M.names[kind]
     readonly property bool temp: [2,10,13,19].includes(kind) || (kind===11 && sensor.unit===F.Units.UnitCelsius)
-    readonly property real val: managed ? device?.value ?? NaN : sensor.status!==Sensors.Sensor.Status.Ready || sensor.value==null || sensor.value==="" || !key ? NaN : Number(sensor.value)
-    readonly property bool valid: isFinite(val) && (!temp || val>0)
-    readonly property bool warning: valid && temp && val>=hot
+    readonly property real val: kind===24 ? battery.item?.charge ?? NaN : kind===27 ? battery.item?.estimate ?? NaN :
+        managed ? device?.value ?? NaN : valueOfSensor(sensor)
+    readonly property bool valid: isFinite(val) && (!temp || val>0) && (!network || val>=0)
+    readonly property bool warning: (valid && temp && val>=hot) || ([22,25].includes(kind) && otherValid && other>=hot)
     readonly property color tint: !valid ? Kirigami.Theme.disabledTextColor : temp ? M.heat(val,hot) : M.colors[spec[2]]
-    readonly property bool percent: [0,3,12,16].includes(kind) || (kind===11 && sensor.unit===F.Units.UnitPercent)
+    readonly property bool percent: [0,3,12,16,22,24,25].includes(kind) || (kind===11 && sensor.unit===F.Units.UnitPercent)
     readonly property real limit: temp ? hot : upper>0 ? upper : percent ? 100 : reportedMaximum
     readonly property real ratio: M.fraction(val,limit)
     readonly property bool fan: [9,18].includes(kind) || (kind===11 && sensor.unit===F.Units.UnitRpm) || /\/fan[0-9]+$/.test(key)
-    readonly property bool memoryAmount: [1,4,8].includes(kind)
+    readonly property bool memoryAmount: [1,4,8,23,26].includes(kind)
     function format(v) {
         const loc=Qt.locale().name==="C" ? Qt.locale("en_US") : Qt.locale()
         if(!isFinite(v)) return "—"
+        if(kind===27) return M.duration(v)
+        if(customRate || kind===21) return M.scaled(v,customRate && options.bits,options.precision)
         if(temp) return Math.round(fahrenheit ? v*1.8+32 : v).toLocaleString(loc,"f",0)+(fahrenheit?"°F":"°C")
         if(percent) return v.toLocaleString(loc,"f",v%1===0?0:1)+"%"
         if(memoryAmount) return (v/1073741824).toLocaleString(loc,"f",1)+" GiB"
         if(fan) return Math.round(v).toLocaleString(loc,"f",0)+" RPM"
         return F.Formatter.formatValueShowNull(v,sensor.unit)
     }
-    readonly property string label: valid ? format(val) : "—"
-    readonly property string description: title+" · "+(valid ? label : qsTr("Sensor unavailable"))+(warning ? " · "+qsTr("Hot") : "")
-    width: slotWidth || side
+    readonly property string label: paired ? marks[0]+" "+firstText+"  "+marks[1]+" "+otherText : firstText
+    readonly property string description: paired ? pairNames[0]+" "+firstText+" · "+pairNames[1]+" "+otherText+(warning ? qsTr(" · Hot") : "") : title+" · "+(valid ? label : qsTr("Sensor unavailable"))+(warning ? " · "+qsTr("Hot") : "")
+    width: slotWidth || (paired && horizontalPanel ? Math.max(side,Math.round([90,190,166][options.layout]*scaleFactor)) : side)
+    Loader {
+        active: g.paired
+        anchors.fill: parent
+        sourceComponent: PairFace { gauge: g }
+    }
     height: side
     Sensors.Sensor { id: sensor; sensorId: g.managed ? "" : g.key }
     property var history: []
     readonly property var samples: history.map(x=>x.v)
     function sample(now) {
-        history=history.filter(x=>now>=x.time && now-x.time<60000).slice(-29).concat([{v:valid ? val : null,time:now}])
+        history=history.filter(x=>now>=x.time && now-x.time<60000).slice(-29).concat([{v:valid ? val : null,other:otherValid ? other : null,time:now}])
     }
     Timer {
-        running: g.interactive || g.mode===5
+        running: g.interactive || g.mode===5 || (g.paired && g.options.layout===2)
         interval: 2000
         repeat: true
         onTriggered: g.sample(Date.now())
     }
     // A maximum series follows the fastest/hottest reading even as the winner changes.
-    readonly property string seriesKey: managed && token==="max" ? kind+":max" : key
+    readonly property string seriesKey: managed && token==="max" ? kind+":max" : kind+":"+key+":"+otherKey
     onSeriesKeyChanged: history=[]
     onInteractiveChanged: if(!interactive) history=[]
     Accessible.name: description
@@ -113,7 +153,7 @@ Item {
         width: parent.width*0.58
         radius: height/2
         color: g.tint
-        visible: g.mode===3 || (!g.limit && g.mode!==5)
+        visible: !g.paired && (g.mode===3 || (!g.limit && g.mode!==5))
     }
     Rectangle {
         anchors.fill: parent
@@ -130,6 +170,7 @@ Item {
     }
     Canvas {
         id: face
+        visible: !g.paired
         anchors.fill: parent
         property real fraction: g.ratio
         property color ink: g.tint
@@ -204,6 +245,7 @@ Item {
     property string numeric: !valid ? "—" : percent ? label.slice(0,-1) : temp ? label.slice(0,-2) : label.split(/\s+(?=[^0-9])/)[0]
     property string suffix: !valid ? "" : label.slice(numeric.length).trim()
     Column {
+        visible: !g.paired
         anchors.centerIn: parent
         anchors.verticalCenterOffset: g.mode===4 && g.ring ? g.height*0.19 : 0
         spacing: -Math.round(g.diameter*0.065)

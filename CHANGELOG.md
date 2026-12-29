@@ -1,5 +1,11 @@
 # Teton Pulse change history
 
+## 0.10.0 · Local testing
+
+- Grouped sensors by type and added search, favorites and recent choices.
+- Added combined upload and download with per-interface selection, independent colors, automatic unit scaling, precision, stacked and horizontal displays, dual history and gauge-session totals.
+- Added five more paired gauges, GPU memory and time remaining. Existing slots retain their IDs and settings.
+
 ## 0.9.3 · Local testing
 
 - Kept the sensor picker open while typing or pausing. Select a result explicitly by clicking it or pressing Enter.

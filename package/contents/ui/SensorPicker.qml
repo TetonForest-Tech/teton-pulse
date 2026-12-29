@@ -61,6 +61,9 @@ C.Dialog {
             delegate: C.ItemDelegate {
                 id: row
                 required property var modelData
+                required property int index
+                readonly property string groupName: modelData.name.split(" · ")[0]
+                readonly property bool firstInGroup: index===0 || results.model[index-1]?.name.split(" · ")[0]!==groupName
                 width: results.width-scrollbar.width
                 highlighted: ListView.isCurrentItem
                 activeFocusOnTab: false
@@ -71,7 +74,8 @@ C.Dialog {
                 contentItem: RowLayout {
                     ColumnLayout {
                         Layout.fillWidth: true
-                        C.Label { Layout.fillWidth: true; text: row.modelData.name; elide: Text.ElideMiddle; textFormat: Text.PlainText }
+                        C.Label { visible: row.firstInGroup; text: row.groupName; font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                        C.Label { Layout.fillWidth: true; text: row.modelData.name.split(" · ").slice(1).join(" · ") || row.modelData.name; elide: Text.ElideMiddle; textFormat: Text.PlainText }
                         C.Label { Layout.fillWidth: true; text: row.modelData.id; font: K.Theme.smallFont; elide: Text.ElideMiddle; textFormat: Text.PlainText }
                     }
                     C.Label { id: reading; text: row.ready ? live.formattedValue : "—"; textFormat: Text.PlainText }

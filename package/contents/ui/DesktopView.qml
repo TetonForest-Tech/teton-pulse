@@ -120,6 +120,7 @@ Item {
                     elide: Text.ElideRight
                 }
                 C.ProgressBar {
+                    visible: !reading.paired
                     topInset: 0
                     bottomInset: 0
                     padding: 0
@@ -145,7 +146,10 @@ Item {
                     }
                 }
                 C.Label {
-                    Layout.preferredWidth: Math.max(6*view.unit,view.available*0.24)
+                    Layout.fillWidth: reading.paired
+                    Layout.preferredWidth: reading.paired ? view.available*0.54 : Math.max(6*view.unit,view.available*0.24)
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 6
                     horizontalAlignment: Text.AlignRight
                     font: K.Theme.fixedWidthFont
                     text: (reading.warning ? "! " : "")+reading.label

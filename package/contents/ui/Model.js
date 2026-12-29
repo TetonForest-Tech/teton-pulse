@@ -1,6 +1,10 @@
 .pragma library
-var names = [qsTr("CPU use"), qsTr("Memory used"), qsTr("Hottest CPU"), qsTr("Memory use %"), qsTr("Swap used"), qsTr("CPU frequency"), qsTr("Download"), qsTr("Upload"), qsTr("Free memory"), qsTr("Dell fan"), qsTr("SSD temperature"), qsTr("Custom KDE ID"), qsTr("GPU use"), qsTr("GPU temperature"), qsTr("Disk read"), qsTr("Disk write"), qsTr("Battery charge"), qsTr("Battery power"), qsTr("Fan speed"), qsTr("Drive temperature")]
-var ids = ["cpu/all/usage","memory/physical/used","cpu/all/maximumTemperature","memory/physical/usedPercent","memory/swap/used","cpu/all/averageFrequency","network/all/download","network/all/upload","memory/physical/free","lmsensors/dell_smm-virtual-0/fan1","lmsensors/nvme-pci-0100/temp1","","gpu/all/usage","","disk/all/read","disk/all/write","","","",""]
+var names = [qsTr("CPU use"), qsTr("Memory used"), qsTr("Hottest CPU"), qsTr("Memory use %"), qsTr("Swap used"), qsTr("CPU frequency"), qsTr("Download"), qsTr("Upload"), qsTr("Free memory"), qsTr("Dell fan"), qsTr("SSD temperature"), qsTr("Custom KDE ID"), qsTr("GPU use"), qsTr("GPU temperature"), qsTr("Disk read"), qsTr("Disk write"), qsTr("Battery charge"), qsTr("Battery power"), qsTr("Fan speed"), qsTr("Drive temperature"),
+    qsTr("Upload / Download"), qsTr("Read / Write"), qsTr("CPU use / Temperature"),
+    qsTr("Used / Total memory"), qsTr("Charge / Time remaining"), qsTr("GPU use / Temperature"),
+    qsTr("GPU memory"), qsTr("Time remaining")]
+var ids = ["cpu/all/usage","memory/physical/used","cpu/all/maximumTemperature","memory/physical/usedPercent","memory/swap/used","cpu/all/averageFrequency","network/all/download","network/all/upload","memory/physical/free","lmsensors/dell_smm-virtual-0/fan1","lmsensors/nvme-pci-0100/temp1","","gpu/all/usage","","disk/all/read","disk/all/write","","","","",
+    "network/all/upload","disk/all/read","cpu/all/usage","memory/physical/used","","","gpu/all/usedVram",""]
 var styles = [qsTr("Progress ring"), qsTr("Filled bar"), qsTr("Segmented ring"), qsTr("Digital"), qsTr("Half dial"), qsTr("History")]
 var colors = ["#389bd5","#418ec2","#31cd8a","#b184f6","#eca54b","#29bcb5","#ee6c87"]
 var defaults = [[0,0,0,""],[1,1,1,""],[2,2,2,""],[18,3,3,""],[6,5,4,""],[7,5,5,""]]
@@ -54,11 +58,12 @@ function gapFor(px) {
 }
 function degrees(c,f) { return f ? Math.round(c*9/5+32) : c }
 function celsius(t,f) { return f ? Math.round((t-32)*5/9) : t }
-var shortNames = [qsTr("CPU"), qsTr("RAM"), qsTr("Temp"), qsTr("RAM %"), qsTr("Swap"), qsTr("Clock"), qsTr("Down"), qsTr("Up"), qsTr("Free"), qsTr("Fan"), qsTr("SSD"), qsTr("Custom"), qsTr("GPU"), qsTr("GPU temp"), qsTr("Read"), qsTr("Write"), qsTr("Battery"), qsTr("Power"), qsTr("Fan"), qsTr("Drive")]
+var shortNames = [qsTr("CPU"), qsTr("RAM"), qsTr("Temp"), qsTr("RAM %"), qsTr("Swap"), qsTr("Clock"), qsTr("Down"), qsTr("Up"), qsTr("Free"), qsTr("Fan"), qsTr("SSD"), qsTr("Custom"), qsTr("GPU"), qsTr("GPU temp"), qsTr("Read"), qsTr("Write"), qsTr("Battery"), qsTr("Power"), qsTr("Fan"), qsTr("Drive"),
+    qsTr("Network"),qsTr("Disk"),qsTr("CPU"),qsTr("Memory"),qsTr("Battery"),qsTr("GPU"),qsTr("VRAM"),qsTr("Time")]
 
 function within(n,a,b) { return Number.isInteger(n) && n>=a && n<=b }
 function validSpec(s) {
-    return Array.isArray(s) && (s.length===4 || (s.length===5 && [18,19].includes(s[0]) && validDevice(s[4]))) && within(s[0],0,names.length-1)
+    return Array.isArray(s) && (s.length===4 || (s.length===5 && ([18,19].includes(s[0]) ? validDevice(s[4]) : configurable(s[0]) && validOptions(s[4])))) && within(s[0],0,names.length-1)
         && within(s[1],0,styles.length-1) && within(s[2],0,colors.length-1)
         && typeof s[3]==="string" && s[3].length<=512 && !/[\x00-\x1f]/.test(s[3])
 }
@@ -120,7 +125,7 @@ function fraction(value,limit) {
 function family(k) { return k===9 ? 18 : k===10 ? 19 : k }
 var sensorKinds=names.map((_,i)=>i).filter(i=>family(i)===i)
 function selector(spec) {
-    return [9,10].includes(spec[0]) ? "id:"+ids[spec[0]] : spec[4] || ""
+    return [9,10].includes(spec[0]) ? "id:"+ids[spec[0]] : typeof spec[4]==="string" ? spec[4] : ""
 }
 function validDevice(s) {
     return typeof s==="string" && /^(max|disk:[0-9a-f]{32}|id:[^\x00-\x1f]{1,512})$/.test(s)
@@ -169,4 +174,62 @@ function choices(kind,token,list) {
         out.push({label:d.label,token:matchesDevice(d,token) ? token : d.token})
     if(!out.some(d=>d.token===token)) out.push({label:qsTr("Saved device unavailable"),token})
     return out
+}
+
+var groups=[
+    {name:qsTr("CPU"),kinds:[0,5,2,22],icon:"cpu"},
+    {name:qsTr("Memory"),kinds:[1,3,8,4,23],icon:"memory"},
+    {name:qsTr("Network"),kinds:[7,6,20],icon:"network-wired"},
+    {name:qsTr("Storage"),kinds:[14,15,21,19],icon:"drive-harddisk"},
+    {name:qsTr("Fans"),kinds:[18],icon:"speedometer"},
+    {name:qsTr("Graphics"),kinds:[12,13,26,25],icon:"video-display"},
+    {name:qsTr("Battery"),kinds:[16,17,27,24],icon:"battery"},
+    {name:qsTr("Advanced"),kinds:[11],icon:"configure"}
+]
+function savedKinds(raw) {
+    try {
+        const a=JSON.parse(raw)
+        if(Array.isArray(a)) return a.filter((k,i)=>sensorKinds.includes(k) && a.indexOf(k)===i)
+    } catch(e) {}
+    return []
+}
+function paired(k) { return k>=20 && k<=25 }
+function network(k) { return k===6 || k===7 || k===20 }
+function configurable(k) { return paired(k) || network(k) }
+function options(s) {
+    return Object.assign({iface:"all",bits:false,precision:1,layout:0,second:s[2]===2?0:2},configurable(s[0]) ? s[4] : {})
+}
+function validOptions(o) {
+    return !!o && typeof o==="object" && !Array.isArray(o) &&
+        Object.keys(o).every(k=>["iface","bits","precision","layout","second"].includes(k)) &&
+        typeof o.iface==="string" && /^[a-zA-Z0-9_.:@-]{1,64}$/.test(o.iface) &&
+        typeof o.bits==="boolean" && within(o.precision,0,3) && within(o.layout,0,2) && within(o.second,0,colors.length-1)
+}
+function interfaces(items,current) {
+    const list=[{label:qsTr("All interfaces"),key:"all"}]
+    for(const x of items) {
+        const match=/^network\/([a-zA-Z0-9_.:@-]{1,64})\/(upload|download)$/.exec(x.id)
+        if(!match || list.some(o=>o.key===match[1])) continue
+        const key=match[1]
+        const type=/^wl/.test(key) ? qsTr("Wi-Fi") : /^(eth|en)/.test(key) ? qsTr("Ethernet") : ""
+        list.push({key,label:type ? type+" · "+key : key})
+    }
+    if(!list.some(o=>o.key===current)) list.push({key:current,label:current+" · "+qsTr("Unavailable")})
+    return list
+}
+function scaled(v,bits,places,rate=true) {
+    if(!Number.isFinite(v) || v<0) return "—"
+    let n=v*(bits?8:1), i=0
+    while(i<5 && Number(n.toFixed(places))>=1000) { n/=1000; i++ }
+    return n.toLocaleString(Qt.locale(),"f",places)+" "+["","k","M","G","T","P"][i]+(bits?"b":"B")+(rate?"/s":"")
+}
+function advance(counter,value) {
+    if(!Number.isFinite(value) || value<0) return counter
+    if(!counter) return {last:value,total:0}
+    return {last:value,total:counter.total+(value>=counter.last ? value-counter.last : value)}
+}
+function duration(ms) {
+    if(!Number.isFinite(ms) || ms<=0) return "—"
+    const minutes=Math.max(1,Math.round(ms/60000))
+    return Math.floor(minutes/60)+"h "+String(minutes%60).padStart(2,"0")+"m"
 }

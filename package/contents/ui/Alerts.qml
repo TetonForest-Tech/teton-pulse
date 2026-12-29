@@ -53,7 +53,7 @@ Editor {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             text: !page.cfg_alerts ? "Notifications are off. The threshold still sets gauge colors." :
-                !page.monitoring ? "Show Hottest CPU under Gauges to enable notifications." :
+                !page.monitoring ? qsTr("Show Hottest CPU or CPU use / Temperature under Gauges to enable notifications.") :
                 "After 6 seconds at "+page.degrees(page.cfg_hot)+" or immediately at "+page.degrees(page.cfg_hot+5)+"."
         }
     }

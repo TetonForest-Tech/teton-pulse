@@ -102,7 +102,7 @@ Editor {
         standardButtons: C.Dialog.Reset | C.Dialog.Cancel
         contentItem: C.Label {
             wrapMode: Text.Wrap
-            text: qsTr("Reset all gauges, their order, colors, sizes, layout and alerts? Choose Apply to save the changes.")
+            text: qsTr("Reset all gauges, their order, colors, sizes, layout, favorites, recent choices and alerts? Choose Apply to save the changes.")
         }
         onReset: { page.restoreDefaults(); close() }
     }

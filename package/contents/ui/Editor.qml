@@ -9,7 +9,7 @@ ConfigPage {
     readonly property bool damaged: !M.parsePreset(JSON.stringify(M.snapshot(page)))
     readonly property var specs: M.slots(cfg_slotsJson)
     readonly property var shown: M.visibleRows(Math.max(1,Math.min(6,cfg_gaugeCount)),cfg_hiddenMask)
-    readonly property bool monitoring: shown.some(i=>specs[i][0]===2)
+    readonly property bool monitoring: shown.some(i=>[2,22].includes(specs[i][0]))
     property Hardware hardware: Hardware {
         active: page.specs.slice(0,page.cfg_gaugeCount).some(s=>[18,19].includes(M.family(s[0])))
     }
@@ -23,6 +23,8 @@ ConfigPage {
     }
     function restoreDefaults() {
         if(!M.parsePreset(JSON.stringify(M.snapshot(page)))) cfg_recovery=JSON.stringify(M.snapshot(page))
+        cfg_recent="[]"
+        cfg_favorites="[]"
         cfg_manualWidths="46,46,46,46,46,46"
         cfg_limits="0,0,0,0,0,0"
         cfg_gaugeCount=3
@@ -115,6 +117,7 @@ ConfigPage {
                         required property int index
                         readonly property int slot: page.shown[index] ?? 0
                         side: tray.diameter
+                        horizontalPanel: !page.vertical
                         slotWidth: page.vertical ? 0 : Number(page.cfg_widths.split(",")[slot]) || 0
                         upper: Number(page.cfg_limits.split(",")[slot]) || 0
                         hardware: page.hardware

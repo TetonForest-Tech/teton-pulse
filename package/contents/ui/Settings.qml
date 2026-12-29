@@ -34,6 +34,12 @@ Editor {
         if(token) copy[row].push(token)
         cfg_slotsJson=JSON.stringify(copy)
     }
+    function option(row,key,value) {
+        const spec=specs[row]
+        const o=M.options(spec)
+        o[key]=value
+        if(M.configurable(spec[0]) && M.validOptions(o)) update(row,4,o)
+    }
     function setWidth(row,value) {
         if(value>0) cfg_manualWidths=M.replaced(cfg_manualWidths,row,value)
         else if(Number(cfg_widths.split(",")[row])) cfg_manualWidths=M.replaced(cfg_manualWidths,row,cfg_widths.split(",")[row])

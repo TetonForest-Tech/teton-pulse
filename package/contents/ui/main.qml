@@ -17,7 +17,7 @@ PlasmoidItem {
     readonly property bool horizontal: Plasmoid.formFactor===Core.Types.Horizontal
     readonly property bool desktop: !horizontal && !vertical
     readonly property var visibleRows: M.visibleRows(Math.max(1,Math.min(6,cfg.gaugeCount)),cfg.hiddenMask)
-    readonly property bool monitor: cfg.alerts && visibleRows.some(i=>specs[i][0]===2)
+    readonly property bool monitor: cfg.alerts && visibleRows.some(i=>[2,22].includes(specs[i][0]))
     Hardware {
         id: inventory
         active: root.visibleRows.some(i=>[18,19].includes(M.family(root.specs[i][0])))
@@ -103,6 +103,7 @@ PlasmoidItem {
                     readonly property int slot: root.visibleRows[index] ?? 0
                     Gauge {
                         id: reading
+                        horizontalPanel: root.horizontal
                         hardware: inventory
                         fontChoice: root.cfg.gaugeFont
                         upper: Number(root.cfg.limits.split(",")[parent.slot]) || 0

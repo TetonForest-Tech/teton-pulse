@@ -39,5 +39,7 @@ ColumnLayout {
     property string cfg_limits: "0,0,0,0,0,0"
     property string cfg_recovery: ""
     property int cfg_gaugeFont: 0
+    property string cfg_favorites: "[]"
+    property string cfg_recent: "[]"
     property int cfg_hot: 90
 }
