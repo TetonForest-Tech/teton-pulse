@@ -29,6 +29,17 @@ C.Dialog {
         query.forceActiveFocus()
         Qt.callLater(()=>list.positionViewAtIndex(Math.max(0,list.model.findIndex(r=>r.key===kind)),ListView.Contain))
     }
+    // Changing the model destroys the initiating delegate. Restore focus from the dialog.
+    function toggleGroup(name, open) {
+        expanded=open ? "" : name
+        list.currentIndex=list.model.findIndex(r=>r.label===name && r.heading)
+        list.forceActiveFocus()
+    }
+    function toggleFavorite(k, favorite) {
+        editor.cfg_favorites=JSON.stringify(favorite ? favorites.filter(x=>x!==k) : favorites.concat(k))
+        list.currentIndex=Math.max(0,list.model.findIndex(x=>x.key===k))
+        list.forceActiveFocus()
+    }
     function pick(k) {
         editor.cfg_recent=JSON.stringify([k].concat(recent.filter(x=>x!==k)).slice(0,5))
         selected(k)
@@ -93,16 +104,10 @@ C.Dialog {
                 function activate() {
                     if(!modelData.heading) { dialog.pick(modelData.key); return }
                     if(query.text.trim()) return
-                    const name=modelData.label
-                    dialog.expanded=modelData.open ? "" : name
-                    list.currentIndex=list.model.findIndex(r=>r.label===name && r.heading)
-                    list.forceActiveFocus()
+                    dialog.toggleGroup(modelData.label,modelData.open)
                 }
                 function star() {
-                    const k=modelData.key
-                    dialog.editor.cfg_favorites=JSON.stringify(favorite ? dialog.favorites.filter(x=>x!==k) : dialog.favorites.concat(k))
-                    list.currentIndex=Math.max(0,list.model.findIndex(x=>x.key===k))
-                    list.forceActiveFocus()
+                    dialog.toggleFavorite(modelData.key,favorite)
                 }
                 onClicked: activate()
                 contentItem: RowLayout {

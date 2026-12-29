@@ -52,6 +52,18 @@ Rectangle {
             const list=findChild(dialog.contentItem,"groupList")
             tryVerify(()=>query.activeFocus)
             shot(dialog.contentItem.parent,"groups")
+            list.forceActiveFocus()
+            list.currentIndex=list.model.findIndex(r=>r.heading && r.label==="Network")
+            tryVerify(()=>!!list.currentItem)
+            if(dialog.expanded==="Network") {
+                keyClick(Qt.Key_Return)
+                tryCompare(dialog,"expanded","")
+                tryVerify(()=>list.currentItem?.modelData.label==="Network")
+            }
+            keyClick(Qt.Key_Return)
+            tryCompare(dialog,"expanded","Network")
+            tryVerify(()=>list.activeFocus && list.currentItem?.modelData.label==="Network")
+            query.forceActiveFocus()
             query.text="network"
             wait(800)
             verify(dialog.visible)
