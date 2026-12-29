@@ -14,6 +14,16 @@ Choose one to six readings, give each a color and display style, and drag them i
 | --- | --- |
 | ![Grid of four gauges](web/teton-pulse-assets/grid.png) | ![Sensor names, horizontal bars and values](web/teton-pulse-assets/list.png) |
 
+## Screenshots
+
+| Gauges settings | Expanded gauge settings |
+| --- | --- |
+| ![Teton Pulse gauges settings window](web/teton-pulse-assets/teton-pulse-gauges.png) | ![Teton Pulse expanded gauge settings window](web/teton-pulse-assets/teton-pulse-settings-expanded.png) |
+
+| Help | About |
+| --- | --- |
+| ![Teton Pulse Help window](web/teton-pulse-assets/teton-pulse-help.png) | ![Teton Pulse About window](web/teton-pulse-assets/teton-pulse-about.png) |
+
 ## Install
 
 You need KDE Plasma 6 with Qt 6.8 or later, KDE System Monitor sensors and Plasma 5 Support for Plasma 6. Notifications use `/usr/bin/notify-send`. Available sensors depend on your hardware and drivers.
