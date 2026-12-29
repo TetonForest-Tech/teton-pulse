@@ -33,6 +33,11 @@ Rectangle {
                 item.suffix=units[i]
             }
             wait(150)
+            for(let i=0;i<5;i++) {
+                const n=findChild(line.children[i],"number")
+                verify(n.contentWidth<=n.width+1)
+                verify(n.contentHeight<=n.height+1)
+            }
             let done=false
             panel.grabToImage(function(r){done=r.saveToFile("values.png")})
             tryVerify(()=>done,1000)

@@ -6,7 +6,7 @@ import "Model.js" as M
 
 Editor {
     id: page
-    title: "Layout"
+    title: qsTr("Layout")
     GridLayout {
         Layout.fillWidth: true
         Layout.margins: K.Units.largeSpacing
@@ -17,32 +17,32 @@ Editor {
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             horizontalAlignment: Text.AlignRight
         }
-        Caption { text: "Arrangement:"; visible: page.desktop }
+        Caption { text: qsTr("Arrangement:"); visible: page.desktop }
         C.ComboBox {
             objectName: "arrangement"
-            Accessible.name: "Arrangement"
+            Accessible.name: qsTr("Arrangement")
             visible: page.desktop
             Layout.fillWidth: true
             Layout.maximumWidth: 260
-            model: ["Row","Grid","List"]
+            model: [qsTr("Row"),qsTr("Grid"),qsTr("List")]
             currentIndex: page.cfg_arrangement
             onActivated: page.cfg_arrangement=currentIndex
         }
-        Caption { text: "Spacing:"; visible: !page.listMode }
+        Caption { text: qsTr("Spacing:"); visible: !page.listMode }
         C.ComboBox {
             objectName: "spacing"
             visible: !page.listMode
-            Accessible.name: "Spacing"
+            Accessible.name: qsTr("Spacing")
             Layout.fillWidth: true
             Layout.maximumWidth: 260
-            model: ["Compact","Normal","Wide"]
+            model: [qsTr("Compact"),qsTr("Normal"),qsTr("Wide")]
             currentIndex: M.gaps.indexOf(M.gapFor(page.cfg_gap))
             onActivated: page.cfg_gap=M.gaps[currentIndex]
         }
-        Caption { text: "Names:"; visible: !page.listMode }
+        Caption { text: qsTr("Names:"); visible: !page.listMode }
         C.CheckBox {
             objectName: "names"
-            text: "Show under gauges"
+            text: qsTr("Show under gauges")
             visible: !page.listMode
             enabled: page.desktop || !page.cfg_shortPanel
             checked: page.desktop ? page.cfg_desktopNames : page.cfg_showNames && enabled
@@ -56,15 +56,15 @@ Editor {
             visible: !page.desktop && page.cfg_shortPanel
             Layout.fillWidth: true
             wrapMode: Text.Wrap
-            text: "Increase the panel height to make room for names."
+            text: qsTr("Increase the panel height to make room for names.")
             color: K.Theme.disabledTextColor
         }
-        Caption { text: "Temperature:" }
+        Caption { text: qsTr("Temperature:") }
         C.ComboBox {
             objectName: "units"
             Layout.fillWidth: true
             Layout.maximumWidth: 260
-            Accessible.name: "Temperature"
+            Accessible.name: qsTr("Temperature")
             model: ["°F","°C"]
             currentIndex: page.cfg_fahrenheit ? 0 : 1
             onActivated: page.cfg_fahrenheit=currentIndex===0
@@ -75,7 +75,7 @@ Editor {
         objectName: "defaults"
         Layout.leftMargin: K.Units.largeSpacing
         Layout.bottomMargin: K.Units.largeSpacing
-        text: "Reset to defaults"
+        text: qsTr("Reset to defaults")
         icon.name: "edit-undo-symbolic"
         onClicked: reset.open()
     }
@@ -85,11 +85,11 @@ Editor {
         anchors.centerIn: parent
         width: Math.min(page.width-2*K.Units.largeSpacing,22*K.Units.gridUnit)
         modal: true
-        title: "Reset to defaults?"
+        title: qsTr("Reset to defaults?")
         standardButtons: C.Dialog.Reset | C.Dialog.Cancel
         contentItem: C.Label {
             wrapMode: Text.Wrap
-            text: "Reset all gauges, their order, colors, sizes, layout and alerts? Choose Apply to save the changes."
+            text: qsTr("Reset all gauges, their order, colors, sizes, layout and alerts? Choose Apply to save the changes.")
         }
         onReset: { page.restoreDefaults(); close() }
     }

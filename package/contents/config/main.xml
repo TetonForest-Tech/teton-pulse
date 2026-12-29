@@ -14,5 +14,8 @@
   <entry name="alerts" type="Bool"><default>true</default></entry>
   <entry name="hot" type="Int"><default>90</default></entry>
   <entry name="widths" type="String"><default>0,0,0,0,0,0</default></entry>
+  <entry name="manualWidths" type="String"><default>46,46,46,46,46,46</default></entry>
+  <entry name="limits" type="String"><default>0,0,0,0,0,0</default></entry>
+  <entry name="recovery" type="String"><default></default></entry>
  </group>
 </kcfg>

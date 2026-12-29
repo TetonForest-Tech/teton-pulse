@@ -4,7 +4,7 @@
 
 <p align="center">A customizable system monitor for your KDE Plasma 6 panel and desktop.</p>
 
-<p align="center"><b>0.2.0 · Testing build</b> &nbsp; · &nbsp; Linux &nbsp; · &nbsp; <a href="LICENSE">GPL-3.0-or-later</a></p>
+<p align="center"><b>0.9.0 · Testing build</b> &nbsp; · &nbsp; Linux &nbsp; · &nbsp; <a href="LICENSE">GPL-3.0-or-later</a></p>
 
 <p align="center"><img src="web/teton-pulse-assets/row.png" width="590" alt="CPU load, memory use, hottest CPU and fan speed displayed in a row"></p>
 
@@ -16,7 +16,7 @@ Choose one to six readings, give each a color and display style, and drag them i
 
 ## Install
 
-You need KDE Plasma 6, KDE System Monitor sensors and Plasma 5 Support for Plasma 6. Notifications use `/usr/bin/notify-send`. Available sensors depend on your hardware and drivers.
+You need KDE Plasma 6 with Qt 6.8 or later, KDE System Monitor sensors and Plasma 5 Support for Plasma 6. Notifications use `/usr/bin/notify-send`. Available sensors depend on your hardware and drivers.
 
 If you have the packaged widget, open **Add Widgets → Get New Widgets → Install Widget From Local File** and select `Teton-Pulse.plasmoid`. Otherwise, from the source directory, run
 
@@ -26,9 +26,15 @@ kpackagetool6 -t Plasma/Applet -i ./package
 
 Find **Teton Pulse** in Add Widgets and drag it to the desktop or panel. Right-click it to open the settings. Use **Apply** to save changes before switching pages.
 
+## Inspect a reading
+
+Click a gauge or focus it and press Enter to see its last minute of samples and open Plasma System Monitor. History stays in memory. The trend scales to the observed minimum and maximum. Each widget runs its own alerts, so enable them on just one copy if you prefer a single notification.
+
 ## Make it yours
 
 - **Gauges** — Pick a sensor, style and color. Drag the handle to reorder, or focus it and press Up or Down. The eye hides a gauge without deleting its settings.
+- **Browse sensors** — Search KDE readings by device, ID or unit. Battery power is the reported charge or discharge rate. Hardware varies. Select an exact ID to pin a device. The automatic choices use the first matching device, preferring a battery or CPU fan. A missing range leaves the number visible. Set Maximum in raw sensor units to override the scale, or enter zero for automatic.
+- **Presets** — Start with Essentials, Laptop or Workstation. Copy settings and paste into another instance or a text file. Review the visible readings before loading and applying. Check device IDs before sharing. If a setting fails validation, copy it for recovery before confirming a reset in Layout.
 - **Layout** — Choose spacing and temperature units. Switch between Row, Grid and List on the desktop. Vertical panels stack automatically.
 - **Alerts** — Keep Hottest CPU visible to receive warnings. At the default threshold, Teton Pulse checks every two seconds and notifies you after six seconds at or above 90°C (194°F), or on a sample at 95°C (203°F) or higher. Cooling to 85°C (185°F) re-arms the alert.
 - **Help** — Read the offline guide for setup, keyboard controls and troubleshooting. A dash indicates a missing reading.
@@ -51,7 +57,7 @@ python3 tests/package.py
 python3 build.py
 ```
 
-The build creates a standalone product page with the widget and matching source package in `dist/`. Open `dist/teton-pulse.html` to preview it offline. The build does not publish anything.
+Use a dedicated dist directory. Each build replaces its previous contents. The build creates a standalone product page with the widget and matching source package in `dist/`. Open `dist/teton-pulse.html` to preview it offline. The build does not publish anything.
 
 The UI tests in `tests/qml` use the Qt 6 Quick Test runner, KDE components and a local sensor session. Run them from a temporary directory to keep the screenshots separate.
 

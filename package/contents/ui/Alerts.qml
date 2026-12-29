@@ -6,7 +6,7 @@ import "Model.js" as M
 
 Editor {
     id: page
-    title: "Alerts"
+    title: qsTr("Alerts")
     function degrees(c) { return M.degrees(c,cfg_fahrenheit)+(cfg_fahrenheit ? "°F" : "°C") }
     GridLayout {
         Layout.fillWidth: true
@@ -17,12 +17,12 @@ Editor {
         Item {}
         C.CheckBox {
             objectName: "notify"
-            text: "Notify me when the CPU gets hot"
+            text: qsTr("Notify me when the CPU gets hot")
             checked: page.cfg_alerts
             onClicked: page.cfg_alerts=checked
         }
         C.Label {
-            text: "Hot threshold:"
+            text: qsTr("Hot threshold:")
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             horizontalAlignment: Text.AlignRight
         }
@@ -44,7 +44,7 @@ Editor {
                     value=Qt.binding(()=>M.degrees(page.cfg_hot,page.cfg_fahrenheit))
                 }
                 C.ToolTip.visible: hovered || visualFocus
-                C.ToolTip.text: "Also controls temperature colors. Edits round to the nearest supported value."
+                C.ToolTip.text: qsTr("Also controls temperature colors. Edits round to the nearest supported value.")
             }
             C.Label { text: page.cfg_fahrenheit ? "°F" : "°C" }
         }
@@ -57,5 +57,6 @@ Editor {
                 "After 6 seconds at "+page.degrees(page.cfg_hot)+" or immediately at "+page.degrees(page.cfg_hot+5)+"."
         }
     }
+    NotificationTest { Layout.fillWidth: true; Layout.leftMargin: K.Units.largeSpacing; Layout.rightMargin: K.Units.largeSpacing }
     Item { Layout.fillHeight: true }
 }

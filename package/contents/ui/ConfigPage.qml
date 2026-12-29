@@ -35,5 +35,8 @@ ColumnLayout {
     property string cfg_widths: "0,0,0,0,0,0"
     property bool cfg_fahrenheit: true
     property bool cfg_alerts: true
+    property string cfg_manualWidths: "46,46,46,46,46,46"
+    property string cfg_limits: "0,0,0,0,0,0"
+    property string cfg_recovery: ""
     property int cfg_hot: 90
 }

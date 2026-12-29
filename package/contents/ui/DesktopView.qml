@@ -14,6 +14,7 @@ Item {
     required property int gap
     required property int hot
     required property bool fahrenheit
+    property string limits: "0,0,0,0,0,0"
     property bool previewMode: false
     property int selection: -1
     signal chosen(int slot)
@@ -54,21 +55,27 @@ Item {
             readonly property int slot: view.shown[index] ?? 0
             readonly property int line: Math.floor(index/view.columns)
             readonly property int lineCount: Math.min(view.columns,view.count-line*view.columns)
-            readonly property string title: M.names[reading.kind]
+            readonly property string title: reading.title
             readonly property color tint: reading.tint
             width: view.listing ? view.available : view.size
             height: view.itemHeight
             x: Math.round((view.width-lineCount*width-(lineCount-1)*view.gutter)/2+(index%view.columns)*(width+view.gutter))
             y: Math.round((view.height-view.rows*height-(view.rows-1)*view.gutter)/2+line*(height+view.gutter))
-            Accessible.name: title+" "+reading.label
-            Accessible.role: Accessible.StaticText
+            activeFocusOnTab: view.listing && !view.previewMode
+            Keys.onReturnPressed: reading.showDetails()
+            Keys.onSpacePressed: reading.showDetails()
+            Accessible.onPressAction: reading.showDetails()
+            Accessible.name: reading.description
+            Accessible.role: activeFocusOnTab ? Accessible.Button : Accessible.StaticText
             TapHandler {
-                enabled: view.previewMode
-                onTapped: view.chosen(cell.slot)
+                enabled: view.previewMode || view.listing
+                onTapped: view.previewMode ? view.chosen(cell.slot) : reading.showDetails()
             }
             // Reuse the same reader in all three arrangements.
             PreviewDial {
                 id: reading
+                interactive: !view.previewMode
+                upper: Number(view.limits.split(",")[cell.slot]) || 0
                 visible: !view.listing
                 spec: view.specs[cell.slot]
                 side: view.size
@@ -91,7 +98,7 @@ Item {
                 TextMetrics { id: implicitTitle; text: cell.title; font: K.Theme.smallFont }
             }
             Rectangle {
-                visible: view.listing && view.selection===cell.slot
+                visible: view.listing && (view.selection===cell.slot || cell.activeFocus)
                 anchors.fill: parent
                 anchors.leftMargin: -K.Units.smallSpacing
                 anchors.rightMargin: -K.Units.smallSpacing
@@ -115,6 +122,7 @@ Item {
                     Layout.preferredHeight: K.Units.mediumSpacing
                     Layout.fillWidth: true
                     Layout.minimumWidth: view.unit
+                    opacity: reading.limit && reading.valid ? 1 : 0
                     value: reading.ratio
                     Accessible.name: cell.title
                     background: Rectangle {
@@ -136,7 +144,7 @@ Item {
                     Layout.preferredWidth: Math.max(6*view.unit,view.available*0.24)
                     horizontalAlignment: Text.AlignRight
                     font: K.Theme.fixedWidthFont
-                    text: reading.label
+                    text: (reading.warning ? "! " : "")+reading.label
                     elide: Text.ElideRight
                 }
             }

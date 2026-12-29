@@ -6,8 +6,9 @@ import "Model.js" as M
 
 ConfigPage {
     id: page
+    readonly property bool damaged: !M.parsePreset(JSON.stringify(M.snapshot(page)))
     readonly property var specs: M.slots(cfg_slotsJson)
-    readonly property var shown: M.visibleRows(cfg_gaugeCount,cfg_hiddenMask)
+    readonly property var shown: M.visibleRows(Math.max(1,Math.min(6,cfg_gaugeCount)),cfg_hiddenMask)
     readonly property bool monitoring: shown.some(i=>specs[i][0]===2)
     property int current: -1
     property bool selectable: false
@@ -18,6 +19,9 @@ ConfigPage {
         return gauge ? gauge.tint : M.colors[specs[slot][2]]
     }
     function restoreDefaults() {
+        if(!M.parsePreset(JSON.stringify(M.snapshot(page)))) cfg_recovery=JSON.stringify(M.snapshot(page))
+        cfg_manualWidths="46,46,46,46,46,46"
+        cfg_limits="0,0,0,0,0,0"
         cfg_gaugeCount=3
         cfg_hiddenMask=0
         cfg_gap=10
@@ -34,6 +38,14 @@ ConfigPage {
     readonly property bool showCaptions: cfg_showNames && !cfg_shortPanel
     FontMetrics { id: smallMetrics; font: K.Theme.smallFont }
     FontMetrics { id: metrics; font: K.Theme.defaultFont }
+    C.Label {
+        Layout.fillWidth: true
+        Layout.leftMargin: K.Units.largeSpacing
+        Layout.rightMargin: K.Units.largeSpacing
+        wrapMode: Text.Wrap
+        visible: page.damaged
+        text: qsTr("Some saved settings are invalid. This preview uses fallback values. Copy the original data in Presets before resetting in Layout.")
+    }
     Rectangle {
         id: tray
         readonly property int inset: K.Units.largeSpacing
@@ -42,7 +54,7 @@ ConfigPage {
         Layout.leftMargin: inset
         Layout.rightMargin: inset
         Layout.topMargin: 0
-        Layout.preferredHeight: page.desktop ? desktopPreview.implicitHeight : diameter+2*inset+(page.showCaptions ? smallMetrics.height+inset : 0)+(strip.width>scroll.width ? K.Units.mediumSpacing : 0)
+        Layout.preferredHeight: page.desktop ? desktopPreview.implicitHeight : diameter+2*inset+(page.showCaptions ? smallMetrics.height+inset : 0)+(strip.width+2*inset>scroll.width ? scrollBar.implicitHeight+K.Units.smallSpacing : 0)
         radius: K.Units.cornerRadius
         color: K.Theme.alternateBackgroundColor
         border.color: Qt.alpha(K.Theme.textColor,0.12)
@@ -53,6 +65,7 @@ ConfigPage {
             active: page.desktop
             previewMode: true
             specs: page.specs
+            limits: page.cfg_limits
             shown: page.shown
             names: page.cfg_desktopNames
             arrangement: page.cfg_arrangement
@@ -70,7 +83,7 @@ ConfigPage {
             boundsBehavior: Flickable.StopAtBounds
             contentWidth: Math.max(width,strip.implicitWidth+2*tray.inset)
             contentHeight: height
-            C.ScrollBar.horizontal: C.ScrollBar { policy: C.ScrollBar.AsNeeded }
+            C.ScrollBar.horizontal: C.ScrollBar { id: scrollBar; policy: C.ScrollBar.AsNeeded }
             function reveal() {
                 const active=dials.itemAt(page.shown.indexOf(page.current))
                 if(!active) return
@@ -96,7 +109,8 @@ ConfigPage {
                         required property int index
                         readonly property int slot: page.shown[index] ?? 0
                         side: tray.diameter
-                        slotWidth: Math.max(side,Number(page.cfg_widths.split(",")[slot]) || 0)
+                        slotWidth: page.vertical ? 0 : Number(page.cfg_widths.split(",")[slot]) || 0
+                        upper: Number(page.cfg_limits.split(",")[slot]) || 0
                         spec: page.specs[slot]
                         fahrenheit: page.cfg_fahrenheit
                         hot: page.cfg_hot

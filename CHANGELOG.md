@@ -1,5 +1,13 @@
 # Teton Pulse change history
 
+## 0.9.0 · Local testing
+
+- Isolated CPU alert timing for each widget. Added a test notification and a check for notify-send.
+- Unified gauge rendering and range handling, improved text contrast and added keyboard-accessible one-minute trends.
+- Added hardware search, automatic fan, drive, GPU and battery choices, disk activity and adjustable ranges.
+- Added copyable presets with a preview, validation, recovery backups, remembered widths and undo for removal.
+- Updated offline help and local upgrade instructions. Built deterministic archives from a clean staging directory.
+
 ## 0.2.0 · Local testing
 
 - Introduced the Teton Pulse name and Teton Forest logo. Kept the original Plasma identifier for upgrades.

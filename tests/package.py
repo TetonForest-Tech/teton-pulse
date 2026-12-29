@@ -8,9 +8,12 @@ assert data['KPlugin']['Id'] == 'tech.tetonforest.onyx'
 keys = {e.attrib['name'] for e in ET.parse(config/'main.xml').findall('.//{*}entry')}
 assert keys == set(re.findall(r'property \w+ cfg_(\w+)', (ui/'ConfigPage.qml').read_text()))
 pages = re.findall(r'source: "([^"]+)"', (config/'config.qml').read_text())
-assert pages == ['Settings.qml', 'PanelLayout.qml', 'Alerts.qml', 'Help.qml']
+assert pages == ['Settings.qml', 'PanelLayout.qml', 'Alerts.qml', 'Presets.qml', 'Help.qml']
 assert all((ui/name).is_file() for name in pages)
-assert data['KPlugin']['Version']=='0.2.0'
+version=data['KPlugin']['Version']
+assert re.fullmatch(r'\d+\.\d+\.\d+',version)
+for path in ['README.md','CHANGELOG.md']:
+    assert version in " ".join((package.parent/path).read_text().splitlines()[:10])
 assert data['KPlugin']['License']=='GPL-3.0-or-later'
 assert 'BugReportUrl' not in data['KPlugin']
 assert all(icon.endswith('-symbolic') for icon in re.findall(r'icon: "([^"]+)"',(config/'config.qml').read_text()))
@@ -26,5 +29,5 @@ for source in [help_page,(config/'config.qml').read_text()]:
     assert f'Qt.resolvedUrl("..{icon}")' in source
 
 assert data['KPlugin']['Name']=='Teton Pulse'
-for filename,title in zip(pages, ['Gauges','Layout','Alerts','Help']):
-    assert f'title: "{title}"' in (ui/filename).read_text()
+for filename,title in zip(pages, ['Gauges','Layout','Alerts','Presets','Help']):
+    assert f'title: qsTr("{title}")' in (ui/filename).read_text()

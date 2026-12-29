@@ -13,8 +13,8 @@ Item {
     readonly property bool opened: editor.current===position
     readonly property bool shown: editor.shown.includes(position)
     readonly property bool protectedRow: shown && editor.shown.length===1
-    readonly property bool thermal: spec[0]===2 || spec[0]===10
-    readonly property string sensorName: M.names[spec[0]]
+    readonly property bool thermal: [2,10,13,19].includes(spec[0]) || (spec[0]===11 && /\/temp(erature|[0-9]+)$/.test(spec[3]))
+    readonly property string sensorName: spec[0]===11 && spec[3] ? spec[3] : M.names[spec[0]]
     readonly property int savedWidth: Number(editor.cfg_widths.split(",")[position]) || 0
     readonly property string moveHint: "Move "+sensorName+". Drag or use Up and Down."
     implicitHeight: body.implicitHeight+K.Units.mediumSpacing
@@ -85,6 +85,7 @@ Item {
                 opacity: row.shown ? 1 : 0.45
             }
             C.Label {
+                textFormat: Text.PlainText
                 text: row.sensorName
                 elide: Text.ElideRight
                 Layout.fillWidth: true
@@ -127,41 +128,73 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 Layout.leftMargin: K.Units.largeSpacing
             }
-            Caption { text: "Sensor:" }
+            Caption { text: qsTr("Sensor:") }
             C.ComboBox {
-                Accessible.name: "Sensor"
+                Accessible.name: qsTr("Sensor")
                 Layout.fillWidth: true
                 Layout.maximumWidth: 260
                 model: M.names
                 currentIndex: row.spec[0]
                 onActivated: row.editor.update(row.position,0,currentIndex)
             }
-            Caption { text: "KDE ID:"; visible: row.spec[0]===11 }
+            Item {}
+            C.Button {
+                objectName: "browse"
+                readonly property alias dialog: picker
+                icon.name: "edit-find-symbolic"
+                text: qsTr("Browse sensors…")
+                onClicked: picker.open()
+                SensorPicker {
+                    id: picker
+                    objectName: "picker"
+                    onPicked: key=>{
+                        row.editor.update(row.position,3,key)
+                        row.editor.update(row.position,0,11)
+                    }
+                }
+            }
+            Caption { text: qsTr("KDE ID:"); visible: row.spec[0]===11 }
             C.TextField {
-                Accessible.name: "KDE sensor ID"
+                Accessible.name: qsTr("KDE sensor ID")
                 visible: row.spec[0]===11
                 Layout.fillWidth: true
                 Layout.maximumWidth: 260
                 text: row.spec[3]
                 onTextEdited: row.editor.update(row.position,3,text)
             }
-            Caption { text: "Style:"; visible: !row.editor.listMode }
+            Caption { text: qsTr("Style:"); visible: !row.editor.listMode }
             C.ComboBox {
                 visible: !row.editor.listMode
                 objectName: "styleBox"
-                Accessible.name: "Style"
+                Accessible.name: qsTr("Style")
                 Layout.fillWidth: true
                 Layout.maximumWidth: 260
                 model: M.styles
                 currentIndex: row.spec[1]
                 onActivated: row.editor.update(row.position,1,currentIndex)
             }
-            Caption { text: "Color:" }
+            Caption { text: qsTr("Maximum:"); visible: scale.visible }
+            C.SpinBox {
+                id: scale
+                visible: !row.thermal && ![0,3,12,16].includes(row.spec[0]) && (row.editor.listMode || ![3,5].includes(row.spec[1]))
+                Layout.maximumWidth: 260
+                Layout.fillWidth: true
+                from: 0; to: 2147483647
+                editable: true
+                value: Number(row.editor.cfg_limits.split(",")[row.position]) || 0
+                textFromValue: (v,locale)=>v===0 ? qsTr("Automatic") : v.toLocaleString(locale,"f",0)
+                valueFromText: (s,locale)=>s===qsTr("Automatic") ? 0 : Number.fromLocaleString(locale,s)
+                Accessible.name: qsTr("Maximum in native sensor units")
+                C.ToolTip.visible: hovered || visualFocus
+                C.ToolTip.text: qsTr("Use raw units such as RPM or bytes per second. Zero uses the hardware range. Without a range only the number appears.")
+                onValueModified: row.editor.cfg_limits=M.replaced(row.editor.cfg_limits,row.position,value)
+            }
+            Caption { text: qsTr("Color:") }
             RowLayout {
                 spacing: 0
                 visible: !row.thermal
                 Repeater {
-                    model: ["Sky","Blue","Green","Violet","Amber","Teal","Rose"]
+                    model: [qsTr("Sky"),qsTr("Blue"),qsTr("Green"),qsTr("Violet"),qsTr("Amber"),qsTr("Teal"),qsTr("Rose")]
                     C.ToolButton {
                         required property int index
                         required property string modelData
@@ -187,29 +220,29 @@ Item {
                     }
                 }
             }
-            C.Label { visible: row.thermal; text: "Automatic by temperature" }
-            Caption { text: "Size:"; visible: !row.editor.desktop && !row.editor.vertical }
+            C.Label { visible: row.thermal; text: qsTr("Automatic by temperature") }
+            Caption { text: qsTr("Size:"); visible: !row.editor.desktop && !row.editor.vertical }
             C.CheckBox {
                 visible: !row.editor.desktop && !row.editor.vertical
                 objectName: "fitPanel"
-                text: "Fit to panel height"
+                text: qsTr("Fit to panel height")
                 checked: row.savedWidth===0
-                onClicked: row.editor.setWidth(row.position,checked ? 0 : 46)
+                onClicked: row.editor.setWidth(row.position,checked ? 0 : Number(row.editor.cfg_manualWidths.split(",")[row.position]) || 46)
             }
-            Caption { text: "Width:"; visible: !row.editor.desktop && !row.editor.vertical && row.savedWidth>0 }
+            Caption { text: qsTr("Width:"); visible: !row.editor.desktop && !row.editor.vertical && row.savedWidth>0 }
             RowLayout {
                 visible: !row.editor.desktop && !row.editor.vertical && row.savedWidth>0
                 C.SpinBox {
-                    Accessible.name: "Width in pixels"
+                    Accessible.name: qsTr("Width in pixels")
                     from: 20; to: 320; editable:true
                     value: row.savedWidth || 46
                     onValueModified: row.editor.setWidth(row.position,value)
                 }
-                C.Label { text: "px" }
+                C.Label { text: qsTr("px") }
             }
             Item {}
             C.Button {
-                text: "Remove gauge"
+                text: qsTr("Remove gauge")
                 objectName: "remove"
                 icon.name: "edit-delete-symbolic"
                 enabled: !row.protectedRow

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC
 import org.kde.ksysguard.sensors as Sensors
 import org.kde.kirigami as Kirigami
+import org.kde.ksysguard.formatter as F
 import "Model.js" as M
 
 Item {
@@ -13,44 +14,99 @@ Item {
     required property bool fahrenheit
     required property int hot
     readonly property int kind: spec[0]
-    readonly property int mode: preview && fan && spec[1]===3 ? 0 : spec[1]
-    readonly property bool temp: kind===2 || kind===10
-    readonly property real val: sensor.value == null || sensor.value === "" ? NaN : Number(sensor.value)
+    property int upper: 0
+    property bool interactive: !preview
+    readonly property int mode: spec[1]
+    Loader { id: catalog; active: M.automatic(g.kind); sourceComponent: Catalog {} }
+    readonly property string key: M.automatic(kind) ? M.discover(kind,catalog.item?.items || []) : M.ids[kind] || spec[3]
+    readonly property string title: kind===11 ? sensor.name || key || M.names[kind] : M.names[kind]
+    readonly property bool temp: [2,10,13,19].includes(kind) || sensor.unit===F.Units.UnitCelsius
+    readonly property real val: sensor.status!==Sensors.Sensor.Status.Ready || sensor.value==null || sensor.value==="" || !key ? NaN : Number(sensor.value)
     readonly property bool valid: isFinite(val) && (!temp || val>0)
+    readonly property bool warning: valid && temp && val>=hot
     readonly property color tint: !valid ? Kirigami.Theme.disabledTextColor : temp ? M.heat(val,hot) : M.colors[spec[2]]
-    readonly property real limit: temp ? (preview ? hot : 100) : kind===9 ? 4000 : sensor.maximum>0 ? sensor.maximum :
-        kind===5 ? 5000 : kind===6 || kind===7 ? 10485760 : 100
-    readonly property real ratio: valid ? Math.max(0,Math.min(1,val/limit)) : 0
-    readonly property bool fan: kind===9 || (kind===11 && /\/fan[0-9]+$/.test(spec[3]))
+    readonly property bool percent: [0,3,12,16].includes(kind) || sensor.unit===F.Units.UnitPercent
+    readonly property real limit: temp ? hot : upper>0 ? upper : percent ? 100 : sensor.maximum>0 ? sensor.maximum : 0
+    readonly property real ratio: M.fraction(val,limit)
+    readonly property bool fan: [9,18].includes(kind) || sensor.unit===F.Units.UnitRpm || /\/fan[0-9]+$/.test(key)
     readonly property bool memoryAmount: [1,4,8].includes(kind)
-    readonly property bool stacked: fan || memoryAmount
-    readonly property string amount: valid ? (val/1073741824).toLocaleString(Qt.locale("en_US"),"f",1) : "—"
-    readonly property string rpm: valid ? Math.round(val).toLocaleString(Qt.locale("en_US"),"f",0) : "—"
-    readonly property string label: !valid ? "—" : temp ? Math.round(fahrenheit ? val*1.8+32 : val)+(fahrenheit?"°F":"°C") :
-        kind===0 || kind===3 ? val.toFixed(1)+"%" : memoryAmount ? amount+" GiB" :
-        fan ? rpm+" RPM" : sensor.formattedValue
+    function format(v) {
+        const loc=Qt.locale().name==="C" ? Qt.locale("en_US") : Qt.locale()
+        if(!isFinite(v)) return "—"
+        if(temp) return Math.round(fahrenheit ? v*1.8+32 : v).toLocaleString(loc,"f",0)+(fahrenheit?"°F":"°C")
+        if(percent) return v.toLocaleString(loc,"f",v%1===0?0:1)+"%"
+        if(memoryAmount) return (v/1073741824).toLocaleString(loc,"f",1)+" GiB"
+        if(fan) return Math.round(v).toLocaleString(loc,"f",0)+" RPM"
+        return F.Formatter.formatValueShowNull(v,sensor.unit)
+    }
+    readonly property string label: valid ? format(val) : "—"
+    readonly property string description: title+" · "+(valid ? label : qsTr("Sensor unavailable"))+(warning ? " · "+qsTr("Hot") : "")
     width: slotWidth || side
     height: side
-    Sensors.Sensor { id: sensor; sensorId: M.ids[g.kind] || g.spec[3] }
-    property var samples: []
+    Sensors.Sensor { id: sensor; sensorId: g.key }
+    property var history: []
+    readonly property var samples: history.map(x=>x.v)
+    function sample(now) {
+        history=history.filter(x=>now>=x.time && now-x.time<60000).slice(-29).concat([{v:valid ? val : null,time:now}])
+    }
     Timer {
-        running: g.mode===5
+        running: g.interactive || g.mode===5
         interval: 2000
         repeat: true
-        onTriggered: g.samples=g.samples.slice(-29).concat(g.ratio)
+        onTriggered: g.sample(Date.now())
     }
-    onSpecChanged: samples=[]
+    onKeyChanged: history=[]
+    onInteractiveChanged: if(!interactive) history=[]
+    Accessible.name: description
+    Accessible.role: interactive ? Accessible.Button : Accessible.StaticText
+    Accessible.onPressAction: showDetails()
+    activeFocusOnTab: interactive
+    function showDetails() { if(interactive) details.open() }
+    Keys.onSpacePressed: showDetails()
+    Keys.onReturnPressed: showDetails()
+    Keys.onEnterPressed: showDetails()
+    TapHandler { enabled: g.interactive; onTapped: g.showDetails() }
+    Loader {
+        id: details
+        active: false
+        function open() {
+            active=true
+            if(item) item.open()
+        }
+        sourceComponent: Details {
+            gauge: g
+            objectName: "readingDetails"
+            onClosed: details.active=false
+        }
+    }
+    readonly property var popup: details.item
     Rectangle {
         anchors.fill: parent
-        visible: g.mode===1
-        color: Qt.rgba(g.tint.r,g.tint.g,g.tint.b,0.18)
+        visible: g.activeFocus
+        color: "transparent"
+        border.color: Kirigami.Theme.highlightColor
+        border.width: 2
+    }
+    Rectangle {
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        height: Math.max(1,Math.round(g.height*0.05))
+        width: parent.width*0.58
+        radius: height/2
+        color: g.tint
+        visible: g.mode===3 || (!g.limit && g.mode!==5)
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: g.mode===1 && g.limit>0
+        color: Qt.rgba(g.tint.r,g.tint.g,g.tint.b,0.08)
         radius: 3
         Rectangle {
             anchors.bottom: parent.bottom
             height: parent.height*g.ratio
             width: parent.width
             radius: 3
-            color: g.preview ? Qt.alpha(g.tint,0.36) : Qt.darker(g.tint,1.2)
+            color: Qt.alpha(g.tint,0.27)
         }
     }
     Canvas {
@@ -75,11 +131,23 @@ Item {
             if (styleId===5) {
                 ctx.lineWidth=2
                 ctx.beginPath()
-                points.forEach((v,i)=>ctx.lineTo(width*(30-points.length+i)/29,height-2-v*(height-4)))
+                const valid=points.filter(v=>v!==null)
+                const max=Math.max(0,...valid), min=Math.min(...valid)
+                let startLine=true
+                ctx.globalAlpha=0.45
+                points.forEach((v,i)=>{
+                    if(v===null) {startLine=true; return}
+                    const x=width*(30-points.length+i)/29
+                    const y=height-2-(max===min ? 0.5 : (v-min)/(max-min))*(height-4)
+                    if(startLine) ctx.moveTo(x,y)
+                    else ctx.lineTo(x,y)
+                    startLine=false
+                })
                 ctx.stroke()
+                ctx.globalAlpha=1
                 return
             }
-            if (styleId===1 || styleId===3) return
+            if (!g.limit || styleId===1 || styleId===3) return
             const half=styleId===4
             const r=Math.min(width*0.44,height*(half ? 0.64 : 0.44))
             const y=half ? height*0.72 : height/2
@@ -93,7 +161,7 @@ Item {
             }
             if (styleId===2) {
                 for(let i=0;i<12;i++) {
-                    ctx.globalAlpha=(!g.preview && g.temp) || i<(g.preview ? Math.floor(fraction*12) : Math.round(fraction*12)) ? 1 : 0.2
+                    ctx.globalAlpha=i<Math.floor(fraction*12) ? 1 : 0.2
                     stroke(start+i*span/12+0.135,start+(i+1)*span/12-0.135)
                 }
             } else {
@@ -105,41 +173,41 @@ Item {
             ctx.globalAlpha=1
         }
     }
-    Text {
-        id: reading
-        visible: !g.preview
+    readonly property bool ring: limit>0 && [0,2,4].includes(mode)
+    readonly property real diameter: ring ? Math.min(width,height) : height
+    property int numberSize: Math.max(5,Math.round(diameter*(ring ? 0.26 : 0.36)))
+    property string numeric: !valid ? "—" : percent ? label.slice(0,-1) : temp ? label.slice(0,-2) : label.split(/\s+(?=[^0-9])/)[0]
+    property string suffix: !valid ? "" : label.slice(numeric.length).trim()
+    Column {
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: g.stacked ? (g.mode===4 ? 0.055 : -0.135)*g.height : g.mode===4 ? height*0.27 : 0
-        width: [0,2,4].includes(g.mode) ? Math.min(g.width,g.height*(g.mode===4?1.45:1))*0.755 : g.width*0.94
-        height: g.side*0.52
-        text: g.memoryAmount ? g.amount : g.fan ? g.rpm : g.label
-        color: g.mode===3 ? g.tint : g.mode===1 ? "white" : Kirigami.Theme.textColor
-        style: g.mode===1 || g.mode===5 ? Text.Outline : Text.Normal
-        styleColor: "#80000000"
-        font.pixelSize: Math.round(g.side*(g.stacked ? 0.44 : 0.35))
-        minimumPixelSize: 6
-        fontSizeMode: Text.Fit
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-    }
-    Text {
-        visible: !g.preview && g.stacked
-        anchors.centerIn: parent
-        anchors.verticalCenterOffset: g.height*(g.mode===4 ? 0.345 : 0.195)
-        width: reading.width
-        height: g.height*0.27
-        text: g.memoryAmount ? "GiB" : "RPM"
-        color: reading.color
-        style: reading.style
-        styleColor: reading.styleColor
-        font.pixelSize: Math.max(6,Math.round(g.height*0.23))
-        font.weight: Font.DemiBold
-        minimumPixelSize: 5
-        fontSizeMode: Text.Fit
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
+        anchors.verticalCenterOffset: g.mode===4 && g.ring ? g.height*0.19 : 0
+        width: g.ring ? g.diameter*0.62 : parent.width*0.94
+        component Line: Text {
+            color: Kirigami.Theme.textColor
+            textFormat: Text.PlainText
+            width: parent.width
+            minimumPixelSize: 1
+            fontSizeMode: Text.Fit
+            font.weight: Font.DemiBold
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            style: g.mode===5 ? Text.Outline : Text.Normal
+            styleColor: Kirigami.Theme.backgroundColor
+        }
+        Line {
+            objectName: "number"
+            height: g.diameter*(g.ring ? 0.29 : 0.41)
+            text: g.numeric
+            font.pixelSize: Math.max(1,g.numberSize)
+        }
+        Line {
+            height: g.diameter*(g.ring ? 0.19 : 0.28)
+            text: (g.warning ? "! " : "")+g.suffix
+            visible: text.length>0
+            font.pixelSize: Math.max(1,Math.round(g.numberSize*0.75))
+        }
     }
     HoverHandler { id: hover }
-    QQC.ToolTip.visible: hover.hovered
-    QQC.ToolTip.text: (g.kind===11 ? g.spec[3] : M.names[g.kind])+" · "+(g.valid ? g.label : "Sensor unavailable")
+    QQC.ToolTip.visible: (hover.hovered || activeFocus) && !details.active
+    QQC.ToolTip.text: description
 }

@@ -16,8 +16,15 @@ PlasmoidItem {
     readonly property bool vertical: Plasmoid.formFactor===Core.Types.Vertical
     readonly property bool horizontal: Plasmoid.formFactor===Core.Types.Horizontal
     readonly property bool desktop: !horizontal && !vertical
-    readonly property var visibleRows: M.visibleRows(cfg.gaugeCount,cfg.hiddenMask)
+    readonly property var visibleRows: M.visibleRows(Math.max(1,Math.min(6,cfg.gaugeCount)),cfg.hiddenMask)
     readonly property bool monitor: cfg.alerts && visibleRows.some(i=>specs[i][0]===2)
+    property var alertState: ({})
+    onMonitorChanged: alertState=({})
+    Connections {
+        target: root.cfg
+        ignoreUnknownSignals: true
+        function onHotChanged() { root.alertState=({}) }
+    }
     Component.onCompleted: {
         const mapped=M.gapFor(cfg.gap)
         if(cfg.gap!==mapped) cfg.gap=mapped
@@ -29,15 +36,16 @@ PlasmoidItem {
         id: notifier
         engine: "executable"
         connectedSources: []
-        onNewData: function(sourceName,data) { disconnectSource(sourceName) }
+        onNewData: function(sourceName,data) { disconnectSource(sourceName)
+            if(data["exit code"]!==0) console.warn("Teton Pulse notification failed",data.stderr) }
     }
     Timer {
         running: root.monitor
         interval: 2000
         repeat: true
         onTriggered: {
-            const c=Number(cpu.value)
-            if(M.alertDue(c>0 && c<150 ? c : NaN, root.cfg.hot, Date.now())) {
+            const c=cpu.status===Sensors.Sensor.Status.Ready ? Number(cpu.value) : NaN
+            if(M.alertDue(root.alertState,c>0 && c<150 ? c : NaN, root.cfg.hot, Date.now())) {
                 const t=root.cfg.fahrenheit ? Math.round(c*1.8+32)+"°F" : Math.round(c)+"°C"
                 notifier.connectSource("/usr/bin/notify-send -a 'Teton Pulse' -i temperature-high -u critical 'CPU running hot' 'Hottest core reached "+t+". Check load and airflow.'")
             }
@@ -68,6 +76,7 @@ PlasmoidItem {
             visible: root.desktop
             active: root.desktop
             specs: root.specs
+            limits: root.cfg.limits
             shown: root.visibleRows
             names: root.cfg.desktopNames
             arrangement: root.cfg.arrangement
@@ -88,6 +97,7 @@ PlasmoidItem {
                     readonly property int slot: root.visibleRows[index] ?? 0
                     Gauge {
                         id: reading
+                        upper: Number(root.cfg.limits.split(",")[parent.slot]) || 0
                         spec: root.specs[parent.slot]
                         side: root.horizontal ? Math.max(1,panel.height-(panel.withNames ? panel.captionHeight : 0)) :
                               root.vertical ? Math.max(1,panel.width) : 46

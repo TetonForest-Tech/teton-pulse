@@ -7,7 +7,7 @@ import "Model.js" as M
 
 ConfigPage {
     id: page
-    title: "Help"
+    title: qsTr("Help")
     property var metadata: Plasmoid?.metaData
     property int expanded: 0
     function degrees(c) {
@@ -15,29 +15,29 @@ ConfigPage {
     }
     readonly property var topics: [
         {
-            name: "Set up your gauges",
+            name: qsTr("Set up your gauges"),
             icon: Qt.resolvedUrl("../icons/tft_gauge.png").toString(),
-            body: "Open <b>Gauges</b> and choose <b>Edit</b> beside a reading. Pick a sensor, style and color. Use <b>Add gauge</b> for up to six readings, then choose <b>Apply</b> to save."
+            body: qsTr("Open <b>Gauges</b> and choose <b>Edit</b> beside a reading. Pick a sensor, style and color. Use <b>Add gauge</b> for up to six readings, then choose <b>Apply</b> to save. Click a live gauge or press Enter to see the last minute of readings. The chart scales from the lowest to the highest sample.")
         },
         {
-            name: "Move or hide a gauge",
+            name: qsTr("Move or hide a gauge"),
             icon: "handle-sort-symbolic",
-            body: "Drag the handle on the left, or focus it with <b>Tab</b> and press <b>Up</b> or <b>Down</b>. Select the eye to hide or show a gauge without losing its settings. Keep at least one gauge visible."
+            body: qsTr("Drag the handle on the left, or focus it with <b>Tab</b> and press <b>Up</b> or <b>Down</b>. Select the eye to hide or show a gauge without losing its settings. Keep at least one gauge visible.")
         },
         {
-            name: "Panel and desktop layouts",
+            name: qsTr("Panel and desktop layouts"),
             icon: "view-grid-symbolic",
-            body: "Each copy has its own settings. On the desktop, choose <b>Row</b>, <b>Grid</b> or <b>List</b> under <b>Layout</b>. List includes names and fixed spacing. On a horizontal panel, edit a gauge to set its width. Increase the panel height if names are unavailable. Vertical panels stack gauges automatically."
+            body: qsTr("Each copy has its own settings. On the desktop, choose <b>Row</b>, <b>Grid</b> or <b>List</b> under <b>Layout</b>. List includes names and fixed spacing. On a horizontal panel, edit a gauge to set its width. Increase the panel height if names are unavailable. Vertical panels stack gauges automatically. Use <b>Presets</b> to copy settings. Paste into the other widget, review the preview, then choose <b>Load preset</b> and <b>Apply</b>.")
         },
         {
-            name: "CPU temperature and alerts",
+            name: qsTr("CPU temperature and alerts"),
             icon: "notifications-symbolic",
-            body: "Choose °F or °C in <b>Layout</b>. Show <b>Hottest CPU</b> and enable notifications in <b>Alerts</b>. Your current threshold is <b>"+degrees(cfg_hot)+"</b>. Teton Pulse notifies you after 6 seconds at or above that temperature, or immediately at "+degrees(cfg_hot+5)+". Alerts reset at "+degrees(cfg_hot-5)+" or below. The threshold also controls gauge colors."
+            body: qsTr("Choose °F or °C in <b>Layout</b>. Show <b>Hottest CPU</b> and enable notifications in <b>Alerts</b>. Your current threshold is <b>%1</b>. Teton Pulse notifies you after 6 seconds at or above that temperature, or immediately at %2. Alerts reset at %3 or below. The threshold also controls gauge colors. Use <b>Send test notification</b> to check delivery. Enable alerts on one copy to avoid duplicate notifications.").arg(degrees(cfg_hot)).arg(degrees(cfg_hot+5)).arg(degrees(cfg_hot-5))
         },
         {
-            name: "Missing readings or notifications",
+            name: qsTr("Missing readings or notifications"),
             icon: "help-contextual-symbolic",
-            body: "A dash (—) means no reading is available. Check for the sensor in <b>Plasma System Monitor</b>. Fan and SSD identifiers vary by device. In <b>Gauges</b>, choose <b>Custom KDE ID</b> and enter a numeric sensor’s ID. For missing alerts, check that Hottest CPU is visible and desktop notifications are enabled."
+            body: qsTr("A dash (—) means no reading is available. Check for the sensor in <b>Plasma System Monitor</b>. Fan and SSD identifiers vary by device. In <b>Gauges</b>, choose <b>Edit → Browse sensors</b> to search by device, unit or ID. For automatic choices the first matching device is used. Set Maximum in native units if the sensor has no range. Zero restores automatic scaling. For missing alerts, check that Hottest CPU is visible and desktop notifications are enabled.")
         }
     ]
 
@@ -65,7 +65,7 @@ ConfigPage {
                 Layout.bottomMargin: K.Units.largeSpacing
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: "These topics are available offline."
+                text: qsTr("These topics are available offline.")
             }
             Repeater {
                 model: page.topics.length
@@ -131,12 +131,12 @@ ConfigPage {
                 Layout.topMargin: K.Units.largeSpacing*2
                 Layout.bottomMargin: K.Units.mediumSpacing
                 level: 3
-                text: "Online resources"
+                text: qsTr("Online resources")
             }
             K.UrlButton {
                 id: site
                 objectName: "website"
-                text: "Teton Pulse website"
+                text: qsTr("Teton Pulse website")
                 url: page.metadata.website
                 onActiveFocusChanged: if(activeFocus) Qt.callLater(scroll.reveal,site)
             }

@@ -6,17 +6,28 @@ import "Model.js" as M
 
 Editor {
     id: page
-    title: "Gauges"
+    title: qsTr("Gauges")
     selectable: true
     property int dragFrom: -1
     property int dragTo: -1
     property real pointerY: 0
+    property var undo: null
+    property string afterRemoval: ""
+    function undoRemoval() {
+        if(!undo || afterRemoval!==JSON.stringify(M.snapshot(page))) return
+        M.keys.forEach(k=>page["cfg_"+k]=undo[k])
+        undo=null
+    }
     function update(row,key,value) {
+        if(key===0 || key===3) cfg_limits=M.replaced(cfg_limits,row,0)
         const copy=M.slots(cfg_slotsJson)
+        if(cfg_slotsJson==="[]" && cfg_gaugeCount<=3) copy[3][0]=18
         copy[row][key]=value
         cfg_slotsJson=JSON.stringify(copy)
     }
     function setWidth(row,value) {
+        if(value>0) cfg_manualWidths=M.replaced(cfg_manualWidths,row,value)
+        else if(Number(cfg_widths.split(",")[row])) cfg_manualWidths=M.replaced(cfg_manualWidths,row,cfg_widths.split(",")[row])
         const copy=cfg_widths.split(",")
         copy[row]=value
         cfg_widths=copy.join(",")
@@ -26,6 +37,8 @@ Editor {
         const order=M.reordered([0,1,2,3,4,5],from,to)
         cfg_slotsJson=JSON.stringify(M.reordered(specs,from,to))
         cfg_widths=M.reordered(cfg_widths.split(","),from,to).join(",")
+        cfg_manualWidths=M.reordered(cfg_manualWidths.split(","),from,to).join(",")
+        cfg_limits=M.reordered(cfg_limits.split(","),from,to).join(",")
         cfg_hiddenMask=M.movedMask(cfg_hiddenMask,from,to)
         current=order.indexOf(current)
     }
@@ -35,10 +48,19 @@ Editor {
     }
     function remove(row) {
         if(cfg_gaugeCount<=1 || (shown.length===1 && shown.includes(row))) return
+        undo=M.snapshot(page)
         current=-1
         move(row,cfg_gaugeCount-1)
         cfg_gaugeCount--
         cfg_hiddenMask&=(1<<cfg_gaugeCount)-1
+        const fresh=M.slots(cfg_slotsJson)
+        fresh[cfg_gaugeCount]=M.defaults[cfg_gaugeCount].slice()
+        if(cfg_gaugeCount===3) fresh[3][0]=18
+        cfg_slotsJson=JSON.stringify(fresh)
+        cfg_widths=M.replaced(cfg_widths,cfg_gaugeCount,0)
+        cfg_manualWidths=M.replaced(cfg_manualWidths,cfg_gaugeCount,46)
+        cfg_limits=M.replaced(cfg_limits,cfg_gaugeCount,0)
+        afterRemoval=JSON.stringify(M.snapshot(page))
         focusRow(Math.min(row,cfg_gaugeCount-1))
     }
     function focusRow(row,edit=false) {
@@ -92,6 +114,7 @@ Editor {
     }
     Flickable {
         id: view
+        enabled: !page.damaged
         Layout.fillHeight: true
         Layout.fillWidth: true
         Layout.leftMargin: K.Units.largeSpacing
@@ -104,10 +127,11 @@ Editor {
         C.ScrollBar.vertical: C.ScrollBar { id: bar }
         Column {
             id: stack
+            x: bar.mirrored && bar.visible ? bar.width+K.Units.smallSpacing : 0
             width: view.width-(bar.visible ? bar.width+K.Units.smallSpacing : 0)
             Repeater {
                 id: rows
-                model: page.cfg_gaugeCount
+                model: Math.max(1,Math.min(6,page.cfg_gaugeCount))
                 GaugeRow {
                     required property int index
                     width: stack.width
@@ -121,13 +145,22 @@ Editor {
                 visible: page.cfg_gaugeCount<6
                 height: add.implicitHeight+2*K.Units.largeSpacing
                 C.Button {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !!page.undo && page.afterRemoval===JSON.stringify(M.snapshot(page))
+                    icon.name: "edit-undo-symbolic"
+                    text: qsTr("Undo removal")
+                    onClicked: page.undoRemoval()
+                }
+                C.Button {
                     id: add
                     objectName: "add"
                     anchors.verticalCenter: parent.verticalCenter
                     icon.name: "list-add-symbolic"
-                    text: "Add gauge"
+                    text: qsTr("Add gauge")
                     onClicked: {
                         if(page.cfg_gaugeCount>=6) return
+                        if(page.cfg_gaugeCount===3 && page.cfg_slotsJson==="[]") page.update(3,0,18)
                         page.cfg_hiddenMask&=~(1<<page.cfg_gaugeCount)
                         page.cfg_gaugeCount++
                         page.current=page.cfg_gaugeCount-1

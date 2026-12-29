@@ -71,7 +71,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 36px;color:var(--muted);f
 <h1 id="name">Teton Pulse</h1>
 <p class="lead">See CPU load, memory use, temperatures and fan speed at a glance. Choose up to six gauges for your panel or desktop.</p>
 <div class="actions"><a class="btn" href="Teton-Pulse.plasmoid" download>Download widget <span aria-hidden="true">↓</span></a><a href="#install">How to install</a></div>
-<p class="meta">Version 0.2.0 · Free and open source</p>
+<p class="meta">Testing build {{VERSION}} · Free and open source</p>
 </div>
 <figure>
 <div class="demo" role="radiogroup" aria-label="Preview a desktop layout">
@@ -79,7 +79,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 36px;color:var(--muted);f
 <input type="radio" name="mode" id="grid" checked><label for="grid">Grid</label>
 <input type="radio" name="mode" id="list"><label for="list">List</label>
 <div class="stage">
-<img class="grid" src="teton-pulse-assets/grid.png" alt="Four circular gauges showing CPU use, memory, hottest CPU core and fan speed in a two-by-two grid.">
+<img class="grid" src="teton-pulse-assets/grid.png" alt="Four gauges showing CPU use, memory, hottest CPU core and fan speed in a two-by-two grid.">
 <img class="row" src="teton-pulse-assets/row.png" alt="The four gauges arranged in a single row.">
 <img class="list" src="teton-pulse-assets/list.png" alt="Four sensor names with horizontal bars and right-aligned readings.">
 </div></div>
@@ -88,9 +88,9 @@ footer{border-top:1px solid var(--line);padding:26px 0 36px;color:var(--muted);f
 </section>
 <section class="features" id="features" aria-label="Features">
 <article><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><path d="M5 14h4l3-6 4 12 3-6h4"/></svg>
-<h3>Choose what you track</h3><p>Mix rings, bars, graphs and numbers. Add network speeds or SSD temperature when those readings are available.</p></article>
+<h3>Choose what you track</h3><p>Mix rings, bars, graphs and numbers. Search your hardware for battery, fan, GPU and drive readings. Click a gauge for a one-minute history.</p></article>
 <article><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="4" width="24" height="19" rx="3"/><path d="M2 10h24M12 10v13"/></svg>
-<h3>Customize each copy</h3><p>Put a compact row on the panel and a larger grid on your desktop. Each copy remembers its own settings.</p></article>
+<h3>Customize each copy</h3><p>Put a compact row on the panel and a larger grid on your desktop. Copy settings between widgets with a preset, then customize each one.</p></article>
 <article><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 12a7 7 0 0 1 14 0c0 6 3 6 3 8H4c0-2 3-2 3-8M11 24q3 3 6 0M14 3v2"/></svg>
 <h3>Get a heat warning</h3><p>Set a CPU temperature limit in °F or °C. Keep the hottest CPU gauge visible to receive desktop alerts.</p></article>
 </section>
@@ -101,9 +101,11 @@ footer{border-top:1px solid var(--line);padding:26px 0 36px;color:var(--muted);f
 <li>Right-click the desktop and choose <strong>Add Widgets</strong>. Under <strong>Get New Widgets</strong>, select <strong>Install Widget From Local File</strong> and open the download.</li>
 <li>Find <strong>Teton Pulse</strong> and drag it onto your panel or desktop. Right-click the widget to configure it or read the offline guide.</li>
 </ol>
+<h3>Already installed?</h3>
+<p>Keep your widgets in place. From the download folder, run <code>kpackagetool6 -t Plasma/Applet -u ./Teton-Pulse.plasmoid</code>. Log out and back in if Plasma still shows the previous version.</p>
 <details><summary>Requirements and terminal installation</summary>
-<p>Use KDE Plasma 6 with KDE System Monitor sensors and Plasma 5 Support for Plasma 6. Alerts use <code>notify-send</code>. A dash means a reading is unavailable.</p>
-<p>From the download directory, run <code>kpackagetool6 -t Plasma/Applet -i ./Teton-Pulse.plasmoid</code>. To update an existing copy, replace <code>-i</code> with <code>-u</code>.</p>
+<p>Use KDE Plasma 6 with Qt 6.8 or later, KDE System Monitor sensors and Plasma 5 Support for Plasma 6. Alerts use <code>notify-send</code>. A dash means a reading is unavailable.</p>
+<p>From the download directory, run <code>kpackagetool6 -t Plasma/Applet -i ./Teton-Pulse.plasmoid</code>.</p>
 </details></div>
 </section>
 </main>

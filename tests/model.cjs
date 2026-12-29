@@ -1,10 +1,11 @@
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict')
-const m={}
+const m={qsTr:s=>s}
 vm.runInNewContext(fs.readFileSync(__dirname+'/../package/contents/ui/Model.js','utf8').replace('.pragma library',''),m)
 assert.equal(m.slots('[]').length,6)
 assert.equal(m.slots('broken')[2][0],2)
 assert.deepEqual([64,65,80,90].map(t=>m.heat(t,90)),['#32ce86','#f6d33d','#ff902d','#ff474f'])
-assert.deepEqual([90,89,90,91,92,93,96,87,95,85,95,95].map((c,i)=>m.alertDue(c,90,i*2000)),[false,false,false,false,false,true,false,false,false,false,true,false])
+const state={}
+assert.deepEqual([90,89,90,91,92,93,96,87,95,85,95,95].map((c,i)=>m.alertDue(state,c,90,i*2000)),[false,false,false,false,false,true,false,false,false,false,true,false])
 for(let n=1;n<=6;n++) {
     assert.deepEqual([...m.visibleRows(n,0)],Array.from({length:n},(_,i)=>i))
     for(let mask=0;mask<(1<<n)-1;mask++) {
@@ -22,3 +23,23 @@ for(let px=0;px<=100;px++) {
 for(let c=60;c<=100;c++) {
     for(const f of [false,true]) assert.equal(m.celsius(m.degrees(c,f),f),c)
 }
+for(const reversed of [false,true]){
+    const a={},b={},events=[]
+    for(let t=0;t<=10000;t+=2000) {
+        for(const h of reversed?[100,90]:[90,100]) if(m.alertDue(h===90?a:b,91,h,t)) events.push([h,t])
+    }
+    assert.deepEqual(events,[[90,6000]])
+}
+const gap={}
+for(const t of [0,2000,4000,12000,14000,16000]) assert.equal(m.alertDue(gap,91,90,t),false)
+assert.equal(m.alertDue(gap,91,90,18000),true)
+assert.equal(m.alertDue(gap,96,90,20000),false)
+assert.equal(m.alertDue(gap,96,91,22000),true)
+const missing={}
+for(const [i,c] of [91,91,NaN,91,91,91].entries()) assert.equal(m.alertDue(missing,c,90,i*2000),false)
+assert.equal(m.fraction(45,90)*12,6)
+assert.equal(m.fraction(4500,6000),0.75)
+assert.equal(m.fraction(10,0),0)
+for(const invalid of ['broken','[[99,1,2,""]]','[[0,6,2,""]]','[[0,1,9,""]]']) assert(!m.validSlots(invalid,1))
+assert.equal(m.discover(18,[{id:'lmsensors/asus/fan1',name:'CPU Fan'}]),'lmsensors/asus/fan1')
+assert.equal(m.discover(19,[{id:'lmsensors/nvme-pci-0200/temp1'},{id:'lmsensors/nvme-pci-0300/temp1'}]),'lmsensors/nvme-pci-0200/temp1')
