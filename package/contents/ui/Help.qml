@@ -27,7 +27,7 @@ ConfigPage {
         {
             name: qsTr("Panel and desktop layouts"),
             icon: "view-grid-symbolic",
-            body: qsTr("Each copy has its own settings. On the desktop, choose <b>Row</b>, <b>Grid</b> or <b>List</b> under <b>Layout</b>. List includes names and fixed spacing. On a horizontal panel, edit a gauge to set its width. Increase the panel height if names are unavailable. Vertical panels stack gauges automatically. Use <b>Presets</b> to copy settings. Paste into the other widget, review the preview, then choose <b>Load preset</b> and <b>Apply</b>.")
+            body: qsTr("Each copy has its own settings. On the desktop, choose <b>Row</b>, <b>Grid</b> or <b>List</b> under <b>Layout</b>. List includes names and fixed spacing. Choose <b>Layout → Font size</b> for gauges. Small panels show °F, °C and % beside the number. GiB and RPM stay underneath. On a horizontal panel, edit a gauge to set its width. Increase the panel height if names are unavailable. Vertical panels stack gauges automatically. Use <b>Presets</b> to copy settings. Paste into the other widget, review the preview, then choose <b>Load preset</b> and <b>Apply</b>.")
         },
         {
             name: qsTr("CPU temperature and alerts"),

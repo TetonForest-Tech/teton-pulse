@@ -14,6 +14,7 @@ Item {
     required property int gap
     required property int hot
     required property bool fahrenheit
+    property int fontChoice: 0
     property string limits: "0,0,0,0,0,0"
     property bool previewMode: false
     property int selection: -1
@@ -80,7 +81,8 @@ Item {
                 spec: view.specs[cell.slot]
                 side: view.size
                 slotWidth: 0
-                numberSize: Math.max(1,Math.floor(side*0.17))
+                fontChoice: view.fontChoice
+                compact: false
                 selected: view.selection===cell.slot
                 fahrenheit: view.fahrenheit
                 hot: view.hot

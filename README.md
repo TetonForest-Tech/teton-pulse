@@ -4,7 +4,7 @@
 
 <p align="center">A customizable system monitor for your KDE Plasma 6 panel and desktop.</p>
 
-<p align="center"><b>0.9.0 · Testing build</b> &nbsp; · &nbsp; Linux &nbsp; · &nbsp; <a href="LICENSE">GPL-3.0-or-later</a></p>
+<p align="center"><b>0.9.1 · Testing build</b> &nbsp; · &nbsp; Linux &nbsp; · &nbsp; <a href="LICENSE">GPL-3.0-or-later</a></p>
 
 <p align="center"><img src="web/teton-pulse-assets/row.png" width="590" alt="CPU load, memory use, hottest CPU and fan speed displayed in a row"></p>
 
@@ -35,7 +35,7 @@ Click a gauge or focus it and press Enter to see its last minute of samples and 
 - **Gauges** — Pick a sensor, style and color. Drag the handle to reorder, or focus it and press Up or Down. The eye hides a gauge without deleting its settings.
 - **Browse sensors** — Search KDE readings by device, ID or unit. Battery power is the reported charge or discharge rate. Hardware varies. Select an exact ID to pin a device. The automatic choices use the first matching device, preferring a battery or CPU fan. A missing range leaves the number visible. Set Maximum in raw sensor units to override the scale, or enter zero for automatic.
 - **Presets** — Start with Essentials, Laptop or Workstation. Copy settings and paste into another instance or a text file. Review the visible readings before loading and applying. Check device IDs before sharing. If a setting fails validation, copy it for recovery before confirming a reset in Layout.
-- **Layout** — Choose spacing and temperature units. Switch between Row, Grid and List on the desktop. Vertical panels stack automatically.
+- **Layout** — Choose spacing, gauge font size and temperature units. Automatic adapts to the available space. Small panels keep percentages and temperatures on one line. Switch between Row, Grid and List on the desktop. Vertical panels stack automatically.
 - **Alerts** — Keep Hottest CPU visible to receive warnings. At the default threshold, Teton Pulse checks every two seconds and notifies you after six seconds at or above 90°C (194°F), or on a sample at 95°C (203°F) or higher. Cooling to 85°C (185°F) re-arms the alert.
 - **Help** — Read the offline guide for setup, keyboard controls and troubleshooting. A dash indicates a missing reading.
 

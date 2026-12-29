@@ -76,6 +76,7 @@ PlasmoidItem {
             visible: root.desktop
             active: root.desktop
             specs: root.specs
+            fontChoice: root.cfg.gaugeFont
             limits: root.cfg.limits
             shown: root.visibleRows
             names: root.cfg.desktopNames
@@ -97,6 +98,7 @@ PlasmoidItem {
                     readonly property int slot: root.visibleRows[index] ?? 0
                     Gauge {
                         id: reading
+                        fontChoice: root.cfg.gaugeFont
                         upper: Number(root.cfg.limits.split(",")[parent.slot]) || 0
                         spec: root.specs[parent.slot]
                         side: root.horizontal ? Math.max(1,panel.height-(panel.withNames ? panel.captionHeight : 0)) :

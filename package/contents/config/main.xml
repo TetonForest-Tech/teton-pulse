@@ -17,5 +17,6 @@
   <entry name="manualWidths" type="String"><default>46,46,46,46,46,46</default></entry>
   <entry name="limits" type="String"><default>0,0,0,0,0,0</default></entry>
   <entry name="recovery" type="String"><default></default></entry>
+  <entry name="gaugeFont" type="Int"><default>0</default></entry>
  </group>
 </kcfg>

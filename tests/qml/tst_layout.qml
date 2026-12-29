@@ -33,6 +33,13 @@ Rectangle {
             compare(ctl("spacing").currentIndex,2)
             verify(!ctl("names").enabled)
             capture("layout")
+            const size=ctl("gaugeFont")
+            compare(size.currentIndex,0)
+            size.forceActiveFocus()
+            for(let i=1;i<=3;i++) {
+                keyClick(Qt.Key_Down)
+                compare(p.cfg_gaugeFont,i)
+            }
             p.cfg_shortPanel=false
             ctl("names").forceActiveFocus()
             keyClick(Qt.Key_Space)
@@ -55,6 +62,7 @@ Rectangle {
             ctl("confirmReset").open()
             ctl("confirmReset").reset()
             compare(p.cfg_gaugeCount,3)
+            compare(p.cfg_gaugeFont,0)
             verify(!p.cfg_showNames)
             verify(p.cfg_fahrenheit)
         }

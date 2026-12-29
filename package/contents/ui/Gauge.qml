@@ -175,20 +175,27 @@ Item {
     }
     readonly property bool ring: limit>0 && [0,2,4].includes(mode)
     readonly property real diameter: ring ? Math.min(width,height) : height
-    property int numberSize: Math.max(5,Math.round(diameter*(ring ? 0.26 : 0.36)))
+    property int fontChoice: 0
+    property bool compact: side<=54
+    readonly property bool inlineUnit: compact && (percent || temp)
+    readonly property bool singleLine: inlineUnit || !suffix.length
+    readonly property real scaleFactor: [1,0.72,0.91,1.14][fontChoice] || 1
+    readonly property real target: compact ? (singleLine ? 0.38 : 0.39) : (ring ? 0.25 : 0.30)
+    property int numberSize: Math.max(1,Math.round(diameter*target*scaleFactor))
     property string numeric: !valid ? "—" : percent ? label.slice(0,-1) : temp ? label.slice(0,-2) : label.split(/\s+(?=[^0-9])/)[0]
     property string suffix: !valid ? "" : label.slice(numeric.length).trim()
     Column {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: g.mode===4 && g.ring ? g.height*0.19 : 0
-        width: g.ring ? g.diameter*0.62 : parent.width*0.94
+        spacing: -Math.round(g.diameter*0.065)
+        width: g.ring ? g.diameter*(g.singleLine ? 0.75 : 0.68) : parent.width*0.96
         component Line: Text {
             color: Kirigami.Theme.textColor
             textFormat: Text.PlainText
             width: parent.width
             minimumPixelSize: 1
             fontSizeMode: Text.Fit
-            font.weight: Font.DemiBold
+            font.weight: g.compact ? Font.Normal : Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             style: g.mode===5 ? Text.Outline : Text.Normal
@@ -196,15 +203,17 @@ Item {
         }
         Line {
             objectName: "number"
-            height: g.diameter*(g.ring ? 0.29 : 0.41)
-            text: g.numeric
+            height: g.diameter*(g.singleLine ? 0.61 : !g.compact ? 0.41 : g.ring ? 0.51 : 0.57)
+            text: (g.inlineUnit && g.warning ? "! " : "")+g.numeric+(g.inlineUnit ? g.suffix : "")
             font.pixelSize: Math.max(1,g.numberSize)
         }
         Line {
-            height: g.diameter*(g.ring ? 0.19 : 0.28)
+            objectName: "unit"
+            height: g.diameter*(g.ring ? 0.27 : 0.31)
+            font.weight: Font.DemiBold
             text: (g.warning ? "! " : "")+g.suffix
-            visible: text.length>0
-            font.pixelSize: Math.max(1,Math.round(g.numberSize*0.75))
+            visible: !g.singleLine
+            font.pixelSize: Math.max(1,Math.round(g.numberSize*(g.compact ? 0.57 : 0.69)))
         }
     }
     HoverHandler { id: hover }

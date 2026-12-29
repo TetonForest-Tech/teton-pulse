@@ -24,6 +24,7 @@ ConfigPage {
         cfg_limits="0,0,0,0,0,0"
         cfg_gaugeCount=3
         cfg_hiddenMask=0
+        cfg_gaugeFont=0
         cfg_gap=10
         cfg_showNames=false
         cfg_desktopNames=true
@@ -65,6 +66,7 @@ ConfigPage {
             active: page.desktop
             previewMode: true
             specs: page.specs
+            fontChoice: page.cfg_gaugeFont
             limits: page.cfg_limits
             shown: page.shown
             names: page.cfg_desktopNames
@@ -114,7 +116,8 @@ ConfigPage {
                         spec: page.specs[slot]
                         fahrenheit: page.cfg_fahrenheit
                         hot: page.cfg_hot
-                        numberSize: Math.floor(side*0.17)
+                        fontChoice: page.cfg_gaugeFont
+                        compact: page.cfg_shortPanel || page.vertical
                         selected: page.selectable && page.current===slot
                         C.Label {
                             visible: page.showCaptions

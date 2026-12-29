@@ -38,5 +38,6 @@ ColumnLayout {
     property string cfg_manualWidths: "46,46,46,46,46,46"
     property string cfg_limits: "0,0,0,0,0,0"
     property string cfg_recovery: ""
+    property int cfg_gaugeFont: 0
     property int cfg_hot: 90
 }

@@ -39,6 +39,19 @@ Editor {
             currentIndex: M.gaps.indexOf(M.gapFor(page.cfg_gap))
             onActivated: page.cfg_gap=M.gaps[currentIndex]
         }
+        Caption { text: qsTr("Font size:"); visible: !page.listMode }
+        C.ComboBox {
+            objectName: "gaugeFont"
+            visible: !page.listMode
+            Accessible.name: qsTr("Font size")
+            Layout.fillWidth: true
+            Layout.maximumWidth: 260
+            model: [qsTr("Automatic"),qsTr("Small"),qsTr("Normal"),qsTr("Large")]
+            currentIndex: page.cfg_gaugeFont
+            onActivated: page.cfg_gaugeFont=currentIndex
+            C.ToolTip.visible: hovered || visualFocus
+            C.ToolTip.text: qsTr("Automatic adapts to the gauge size. Long readings shrink to fit.")
+        }
         Caption { text: qsTr("Names:"); visible: !page.listMode }
         C.CheckBox {
             objectName: "names"

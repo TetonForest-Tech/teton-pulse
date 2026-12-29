@@ -77,7 +77,7 @@ function validList(csv,min,max) {
     return typeof csv==="string" && csv.split(",").length===6 &&
         csv.split(",").every(x=>/^\d+$/.test(x) && (x==="0" || within(Number(x),min,max)))
 }
-var keys=["slotsJson","gaugeCount","hiddenMask","gap","showNames","desktopNames","arrangement","widths","manualWidths","limits","fahrenheit","alerts","hot"]
+var keys=["slotsJson","gaugeCount","hiddenMask","gap","showNames","desktopNames","arrangement","widths","manualWidths","limits","fahrenheit","alerts","hot","gaugeFont"]
 function snapshot(page) {
     const data={format:"TetonPulse/1"}
     keys.forEach(k=>data[k]=page["cfg_"+k])
@@ -87,7 +87,8 @@ function parsePreset(raw) {
     if(typeof raw!=="string" || raw.length>16384) return null
     try {
         const p=JSON.parse(raw)
-        if(p.format!=="TetonPulse/1" || !within(p.gaugeCount,1,6) ||
+        if(p.gaugeFont===undefined) p.gaugeFont=0 // 0.9.0 preset
+        if(!within(p.gaugeFont,0,3) || p.format!=="TetonPulse/1" || !within(p.gaugeCount,1,6) ||
            !validSlots(p.slotsJson,p.gaugeCount) || typeof p.slotsJson!=="string" ||
            !within(p.hiddenMask,0,(1<<p.gaugeCount)-2) || !within(p.gap,0,100) ||
            !within(p.arrangement,0,2) || !within(p.hot,60,100) ||

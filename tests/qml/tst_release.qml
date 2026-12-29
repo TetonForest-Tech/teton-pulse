@@ -71,6 +71,12 @@ Rectangle {
             const code=findChild(presets,"presetText")
             code.text="malformed"
             verify(!presets.incoming)
+            const legacy=M.snapshot(editor)
+            delete legacy.gaugeFont
+            compare(M.parsePreset(JSON.stringify(legacy)).gaugeFont,0)
+            legacy.gaugeFont=4
+            verify(!M.parsePreset(JSON.stringify(legacy)))
+            editor.cfg_gaugeFont=3
             editor.cfg_hot=82
             editor.cfg_gaugeCount=4
             editor.update(3,0,16)
@@ -84,6 +90,7 @@ Rectangle {
             capture("presets")
             presets.usePreset()
             compare(presets.cfg_hot,82)
+            compare(presets.cfg_gaugeFont,3)
             compare(presets.cfg_slotsJson,editor.cfg_slotsJson)
             presets.visible=false
             dial.visible=true

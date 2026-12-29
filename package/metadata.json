@@ -10,7 +10,7 @@
         ],
         "Category": "System Information",
         "Icon": "/icons/tft_gauge.png",
-        "Version": "0.9.0",
+        "Version": "0.9.1",
         "License": "GPL-3.0-or-later",
         "Website": "https://tetonforest.tech/teton-pulse.html",
         "Copyright": "© 2026 Teton Forest Technologies, LLC"

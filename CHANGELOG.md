@@ -1,5 +1,10 @@
 # Teton Pulse change history
 
+## 0.9.1 · Local testing
+
+- Restored larger gauge numbers on compact panels. Temperature and percentage units appear inline while GiB and RPM stay underneath.
+- Added Automatic, Small, Normal and Large font choices under Layout, with fitting for long readings and compatibility with previous presets.
+
 ## 0.9.0 · Local testing
 
 - Isolated CPU alert timing for each widget. Added a test notification and a check for notify-send.
