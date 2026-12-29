@@ -105,20 +105,30 @@ Rectangle {
             shot(g.popup.contentItem.parent,"traffic")
             g.popup.close()
         }
-        function test_cpuCombo(){
+        function test_usageTemperature_data() {
+            return [
+                {tag: "CPU", kind: 22, primary: 3, secondary: 5},
+                {tag: "GPU", kind: 25, primary: 4, secondary: 6}
+            ]
+        }
+        function test_usageTemperature(data) {
             strip.visible=true
             const g=rates.itemAt(0)
             const original=g.spec
             try {
-                g.spec=[0,1,0,""]
-                wait(50)
-                g.spec=[22,1,0,""]
-                tryVerify(()=>g.valid && g.otherValid,5000)
+                const options = M.options(original)
+                options.second = data.secondary
+                g.spec=[data.kind,1,data.primary,"",options]
                 const use=findChild(g,"pairValue0")
                 const temp=findChild(g,"pairValue1")
                 tryVerify(()=>use.visible && temp.visible && use.contentWidth>0 && temp.contentWidth>0)
-                verify(/^[0-9].*%$/.test(use.text))
-                verify(/[0-9]°F$/.test(temp.text))
+                // CPU readings are available on the test host. GPU sensors vary by driver.
+                if (data.kind === 22)
+                    tryVerify(()=>g.valid && g.otherValid,5000)
+                verify(g.valid ? /^[0-9].*%$/.test(use.text) : use.text === "—")
+                verify(g.otherValid ? /[0-9]°F$/.test(temp.text) : temp.text === "—")
+                compare(use.color, g.valid ? Qt.color(M.colors[data.primary]) : K.Theme.disabledTextColor)
+                compare(temp.color, Qt.color(M.colors[data.secondary]))
                 for(const value of [use,temp]){
                     verify(value.width>=g.width-1)
                     verify(value.contentWidth<=value.width)
